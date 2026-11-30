@@ -50,7 +50,62 @@ export default function Testimonials({
   limit = DEFAULT_LIMIT,
 }: {
   limit?: number;
+  /* no longer used: the heading comes from WordPress > Testimonials > Section Heading */
+  heading?: unknown;
 }) {
+  /* Heading from WordPress. Empty fields keep the built-in text. */
+  const [wpHeading, setWpHeading] = useState<{
+    eyebrow?: string;
+    title?: string;
+    highlight?: string;
+    description?: string;
+  }>({});
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadHeading() {
+      try {
+        const response = await fetch(WORDPRESS_GRAPHQL_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            query: `
+              query TestimonialsHeading {
+                codmTestimonialsHeading {
+                  eyebrow
+                  title
+                  highlight
+                  description
+                }
+              }
+            `,
+          }),
+        });
+
+        const result = await response.json();
+        const data = result?.data?.codmTestimonialsHeading;
+
+        if (data && !cancelled) {
+          setWpHeading({
+            eyebrow: data.eyebrow || undefined,
+            title: data.title || undefined,
+            highlight: data.highlight || undefined,
+            description: data.description || undefined,
+          });
+        }
+      } catch {
+        /* keep the built-in heading */
+      }
+    }
+
+    loadHeading();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -298,9 +353,10 @@ export default function Testimonials({
 
         <Reveal distance={20}>
   <SectionHeading
-    eyebrow="Testimonial"
-    title="Experiences Shared by"
-    gradientText="Our Clients"
+    eyebrow={wpHeading.eyebrow || "Testimonial"}
+    title={wpHeading.title || "Experiences Shared by"}
+    gradientText={wpHeading.highlight || "Our Clients"}
+    description={wpHeading.description || undefined}
   />
 </Reveal>
 
