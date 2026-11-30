@@ -154,6 +154,55 @@ export default function ServicesSection({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  /* Heading from WordPress: Services > Section Heading.
+     Empty fields keep the built-in text. */
+  const [wpHeading, setWpHeading] = useState<SectionHeadingOverride>({});
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadHeading() {
+      try {
+        const response = await fetch(WORDPRESS_GRAPHQL_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            query: `
+              query ServicesHeading {
+                codmServicesHeading {
+                  eyebrow
+                  title
+                  highlight
+                  description
+                }
+              }
+            `,
+          }),
+        });
+
+        const result = await response.json();
+        const data = result?.data?.codmServicesHeading;
+
+        if (data && !cancelled) {
+          setWpHeading({
+            eyebrow: data.eyebrow || undefined,
+            title: data.title || undefined,
+            highlight: data.highlight || undefined,
+            description: data.description || undefined,
+          });
+        }
+      } catch {
+        /* keep the built-in heading */
+      }
+    }
+
+    loadHeading();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   /* =======================================================
      SLIDER (tablet + mobile). Desktop (lg+) stays a grid.
   ======================================================= */
@@ -307,11 +356,18 @@ export default function ServicesSection({
         {/* SECTION HEADING */}
         <Reveal distance={20}>
           <SectionHeading
-            eyebrow={heading?.eyebrow || "What We Do"}
-            title={heading?.title || "Engineering the systems that run"}
-            gradientText={heading?.highlight || "modern enterprises."}
+            eyebrow={heading?.eyebrow || wpHeading.eyebrow || "What We Do"}
+            title={
+              heading?.title ||
+              wpHeading.title ||
+              "Engineering the systems that run"
+            }
+            gradientText={
+              heading?.highlight || wpHeading.highlight || "modern enterprises."
+            }
             description={
               heading?.description ||
+              wpHeading.description ||
               "We combine Salesforce depth with product-grade engineering, so transformation lands as working software not slideware."
             }
           />
