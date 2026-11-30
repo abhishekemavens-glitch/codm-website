@@ -1,7 +1,7 @@
 // components/SectionHeading.tsx
 "use client";
 
-import { splitWords, useInViewOnce } from "@/lib/codm-animations";
+import { splitWords, useInViewOnce } from "@/lib/codm-animations"; 
 import { useSectionOverride } from "@/lib/useSectionHeading";
 
 type SectionHeadingProps = {
