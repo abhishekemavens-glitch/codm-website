@@ -258,8 +258,8 @@ export default async function ExcellenceSection() {
 
   const features = ([1, 2, 3, 4, 5, 6] as const)
     .map((n) => ({
-      icon: data[`feature${n}Icon` as keyof ExcellenceFields],
-      title: data[`feature${n}Title` as keyof ExcellenceFields],
+      icon: (data[`feature${n}Icon` as keyof ExcellenceFields] as string | null),
+      title: (data[`feature${n}Title` as keyof ExcellenceFields] as string | null),
     }))
     .filter((f) => f.title);
 
