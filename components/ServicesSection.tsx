@@ -146,7 +146,9 @@ function ServiceIcon({ type }: { type: string }) {
 ========================================================= */
 
 export default function ServicesSection({
-  heading,
+  // kept so existing <ServicesSection heading={...} /> calls still compile;
+  // the heading now comes only from WordPress > Services > Section Heading
+  heading: _ignoredHeading,
 }: {
   heading?: SectionHeadingOverride;
 }) {
@@ -356,17 +358,15 @@ export default function ServicesSection({
         {/* SECTION HEADING */}
         <Reveal distance={20}>
           <SectionHeading
-            eyebrow={heading?.eyebrow || wpHeading.eyebrow || "What We Do"}
+            eyebrow={wpHeading.eyebrow || "What We Do"}
             title={
-              heading?.title ||
               wpHeading.title ||
               "Engineering the systems that run"
             }
             gradientText={
-              heading?.highlight || wpHeading.highlight || "modern enterprises."
+              wpHeading.highlight || "modern enterprises."
             }
             description={
-              heading?.description ||
               wpHeading.description ||
               "We combine Salesforce depth with product-grade engineering, so transformation lands as working software not slideware."
             }
