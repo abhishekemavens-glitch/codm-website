@@ -324,13 +324,13 @@ export default async function ExcellenceSection() {
         )}
 
         {badges.length > 0 && (
-          <div className="mt-14 flex flex-wrap items-center justify-center gap-6">
+          <div className="mx-auto mt-14 flex max-w-[1100px] flex-wrap items-center justify-center gap-x-8 gap-y-6">
             {badges.map((src, i) => (
               <img
                 key={`${src}-${i}`}
                 src={src}
                 alt="Certification badge"
-                className="h-[90px] w-auto select-none"
+                className="h-[64px] w-[150px] select-none object-contain sm:h-[72px] sm:w-[170px]"
                 draggable={false}
               />
             ))}
