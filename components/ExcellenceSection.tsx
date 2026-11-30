@@ -21,6 +21,7 @@ type ExcellenceFields = {
   description: string | null;
   badgeImage: string | null;
   badgeCount: string | null;
+  badges: string[] | null;
   feature1Icon: string | null;
   feature1Title: string | null;
   feature2Icon: string | null;
@@ -52,6 +53,7 @@ async function getExcellenceData(): Promise<ExcellenceFields | null> {
                   description
                   badgeImage
                   badgeCount
+                  badges
                   feature1Icon
                   feature1Title
                   feature2Icon
@@ -261,10 +263,15 @@ export default async function ExcellenceSection() {
     }))
     .filter((f) => f.title);
 
+  /* Logos come from the uploader in WordPress (any number, in order).
+     Falls back to the old single image + count if no list exists yet. */
   const badgeCount = Math.max(0, Math.min(30, Number(data.badgeCount) || 0));
-  const badges = data.badgeImage
-    ? Array.from({ length: badgeCount }, (_, i) => i)
-    : [];
+  const badges: string[] =
+    data.badges && data.badges.length > 0
+      ? data.badges.filter(Boolean)
+      : data.badgeImage
+        ? Array.from({ length: badgeCount }, () => data.badgeImage as string)
+        : [];
 
   if (!hasHeading && features.length === 0 && badges.length === 0) {
     return null;
@@ -318,11 +325,11 @@ export default async function ExcellenceSection() {
 
         {badges.length > 0 && (
           <div className="mt-14 flex flex-wrap items-center justify-center gap-6">
-            {badges.map((i) => (
+            {badges.map((src, i) => (
               <img
-                key={i}
-                src={data.badgeImage!}
-                alt="Certified Administrator"
+                key={`${src}-${i}`}
+                src={src}
+                alt="Certification badge"
                 className="h-[90px] w-auto select-none"
                 draggable={false}
               />
