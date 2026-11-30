@@ -25,7 +25,61 @@ type Blog = {
 /** Where the "View all" button goes. Change if your blogs page lives elsewhere. */
 const ALL_BLOGS_URL = "/insights";
 
-export default function LatestBlogs() {
+export default function LatestBlogs(_props: { heading?: unknown } = {}) {
+  /* Heading from WordPress > Insights > Section Heading.
+     Empty fields keep the built-in text. */
+  const [wpHeading, setWpHeading] = useState<{
+    eyebrow?: string;
+    title?: string;
+    highlight?: string;
+    description?: string;
+  }>({});
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadHeading() {
+      try {
+        const response = await fetch("/api/wordpress", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            query: `
+              query LatestBlogsHeading {
+                codmLatestBlogsHeading {
+                  eyebrow
+                  title
+                  highlight
+                  description
+                }
+              }
+            `,
+          }),
+        });
+
+        const result = await response.json();
+        const data = result?.data?.codmLatestBlogsHeading;
+
+        if (data && !cancelled) {
+          setWpHeading({
+            eyebrow: data.eyebrow || undefined,
+            title: data.title || undefined,
+            highlight: data.highlight || undefined,
+            description: data.description || undefined,
+          });
+        }
+      } catch {
+        /* keep the built-in heading */
+      }
+    }
+
+    loadHeading();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const [blogs, setBlogs] = useState<Blog[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -153,10 +207,13 @@ export default function LatestBlogs() {
             ================================================= */}
         <Reveal distance={20}>
           <SectionHeading
-            eyebrow="From Blog"
-            title="Our"
-            gradientText="Latest Blogs"
-            description="Explore the insights and trends shaping our industry"
+            eyebrow={wpHeading.eyebrow || "From Blog"}
+            title={wpHeading.title || "Our"}
+            gradientText={wpHeading.highlight || "Latest Blogs"}
+            description={
+              wpHeading.description ||
+              "Explore the insights and trends shaping our industry"
+            }
             inline
           />
         </Reveal>
