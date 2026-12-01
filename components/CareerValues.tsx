@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -26,8 +25,13 @@ type CareerValue = {
 type CareerValuesResponse = {
   data?: {
     careerValuesSettings?: {
+      eyebrow?: string | null;
       heading?: string | null;
+      highlight?: string | null;
       intro?: string | null;
+      showButton?: boolean | null;
+      buttonText?: string | null;
+      buttonUrl?: string | null;
     } | null;
     careerValues?: {
       nodes?: CareerValue[];
@@ -150,6 +154,13 @@ export default function CareerValues() {
   const [intro, setIntro] = useState(
     "These values shape how and what we build. If they resonate with you, take a closer look at who we are and the opportunities we have."
   );
+  /* Everything above the cards is edited in WordPress:
+     Working at CODM > Section Settings */
+  const [eyebrow, setEyebrow] = useState("Life at CODM");
+  const [highlight, setHighlight] = useState("");
+  const [showButton, setShowButton] = useState(true);
+  const [buttonText, setButtonText] = useState("View Open Positions");
+  const [buttonUrl, setButtonUrl] = useState("#open-positions");
   const [values, setValues] = useState<CareerValue[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -171,8 +182,13 @@ export default function CareerValues() {
             query: `
               query GetWorkingAtCODM {
                 careerValuesSettings {
+                  eyebrow
                   heading
+                  highlight
                   intro
+                  showButton
+                  buttonText
+                  buttonUrl
                 }
                 careerValues(first: 20) {
                   nodes {
@@ -220,6 +236,14 @@ export default function CareerValues() {
           setIntro(settings.intro);
         }
 
+        if (settings?.eyebrow) setEyebrow(settings.eyebrow);
+        setHighlight(settings?.highlight ?? "");
+        if (typeof settings?.showButton === "boolean") {
+          setShowButton(settings.showButton);
+        }
+        if (settings?.buttonText) setButtonText(settings.buttonText);
+        if (settings?.buttonUrl) setButtonUrl(settings.buttonUrl);
+
         const activeValues = nodes.filter(
           (value) => value.isActive
         );
@@ -264,10 +288,16 @@ export default function CareerValues() {
 
   /* "Working at CODM." -> "Working at" + gradient "CODM." */
   const headingWords = heading.trim().split(/\s+/);
-  const headingEnd =
-    headingWords.length > 1 ? headingWords[headingWords.length - 1] : "";
-  const headingStart =
-    headingWords.length > 1
+  /* A highlighted text set in WordPress wins; otherwise the last word
+     of the heading is highlighted, as before. */
+  const headingEnd = highlight
+    ? highlight
+    : headingWords.length > 1
+      ? headingWords[headingWords.length - 1]
+      : "";
+  const headingStart = highlight
+    ? heading
+    : headingWords.length > 1
       ? headingWords.slice(0, -1).join(" ")
       : heading;
 
@@ -286,21 +316,23 @@ export default function CareerValues() {
           <div className="mb-10 flex flex-col justify-between gap-6 md:mb-14 md:flex-row md:items-start">
             <SectionHeading
               align="left"
-              eyebrow="Life at CODM"
+              eyebrow={eyebrow}
               title={headingStart}
               gradientText={headingEnd}
               description={intro}
             />
 
-            <a
-              href="#open-positions"
-              className="inline-flex w-fit shrink-0 items-center gap-2 text-sm font-medium text-[#6D4AFF] transition-all duration-300 hover:gap-3 md:mt-14"
-            >
-              View Open Positions
-              <span aria-hidden="true" className="text-base">
-                →
-              </span>
-            </a>
+            {showButton && buttonText && (
+              <a
+                href={buttonUrl || "#open-positions"}
+                className="inline-flex w-fit shrink-0 items-center gap-2 text-sm font-medium text-[#6D4AFF] transition-all duration-300 hover:gap-3 md:mt-14"
+              >
+                {buttonText}
+                <span aria-hidden="true" className="text-base">
+                  →
+                </span>
+              </a>
+            )}
           </div>
         </Reveal>
 
