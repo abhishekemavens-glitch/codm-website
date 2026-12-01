@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -14,6 +15,7 @@ type WpFeaturedPost = {
   date: string;
   badge: string | null;
   readTime: string | null;
+  buttonUrl?: string | null;
   featuredImage?: {
     node?: {
       sourceUrl?: string;
@@ -39,6 +41,7 @@ type FeaturedStory = {
   title: string;
   excerpt: string;
   uri: string;
+  buttonUrl: string | null;
   imageUrl: string | null;
   imageAlt: string;
 };
@@ -97,6 +100,7 @@ export default function FeaturedStorySection() {
                     date
                     badge
                     readTime
+                    buttonUrl
                     featuredImage {
                       node {
                         sourceUrl
@@ -109,6 +113,12 @@ export default function FeaturedStorySection() {
             `,
           }),
         });
+
+        if (!response.ok) {
+          throw new Error(
+            `WordPress API error: ${response.status}`
+          );
+        }
 
         const result: FeaturedPostsResponse =
           await response.json();
@@ -126,28 +136,22 @@ export default function FeaturedStorySection() {
 
         const mapped: FeaturedStory[] = nodes.map((post) => ({
           id: post.id,
-
           badge: post.badge || "Insight",
-
           date: formatDate(post.date),
-
           readTime: post.readTime || "",
-
           title: post.title,
-
           excerpt: stripHtml(post.content ?? ""),
-
           uri: post.uri,
-
+          buttonUrl: post.buttonUrl || null,
           imageUrl:
             post.featuredImage?.node?.sourceUrl ?? null,
-
           imageAlt:
             post.featuredImage?.node?.altText ||
             post.title,
         }));
 
         setStories(mapped);
+        setActiveIndex(0);
       } catch (error) {
         console.error(
           "Unable to load featured stories:",
@@ -177,7 +181,7 @@ export default function FeaturedStorySection() {
 
   if (loading) {
     return (
-     <div className="codm-featured-story-wrap">
+      <div className="codm-featured-story-wrap">
         <section className="featured-story-section">
           <div className="featured-story-loading">
             Loading featured story...
@@ -193,14 +197,16 @@ export default function FeaturedStorySection() {
 
   const story = stories[activeIndex];
 
+  const buttonUrl = story.buttonUrl || story.uri;
+
+  const isExternalUrl =
+    /^(https?:)?\/\//i.test(story.buttonUrl || "");
+
   return (
-   <div className="codm-featured-story"> 
-     
+    <div className="codm-featured-story">
       <section className="featured-story-section">
 
-        {/* =========================================
-            HEADING
-        ========================================= */}
+        {/* HEADING */}
 
         <div className="featured-story-heading">
           <SectionHeading
@@ -210,16 +216,13 @@ export default function FeaturedStorySection() {
           />
         </div>
 
-        {/* =========================================
-            MAIN CARD
-        ========================================= */}
+        {/* MAIN CARD */}
 
         <div className="featured-story-card">
 
           {/* IMAGE */}
 
           <div className="featured-story-image-wrap">
-
             {story.imageUrl && (
               <img
                 src={story.imageUrl}
@@ -231,7 +234,6 @@ export default function FeaturedStorySection() {
             <span className="featured-story-badge">
               {story.badge}
             </span>
-
           </div>
 
           {/* CONTENT */}
@@ -241,10 +243,7 @@ export default function FeaturedStorySection() {
             {/* META */}
 
             <div className="featured-story-meta">
-
-              <span>
-                {story.date}
-              </span>
+              <span>{story.date}</span>
 
               {story.readTime && (
                 <>
@@ -252,12 +251,9 @@ export default function FeaturedStorySection() {
                     •
                   </span>
 
-                  <span>
-                    {story.readTime}
-                  </span>
+                  <span>{story.readTime}</span>
                 </>
               )}
-
             </div>
 
             {/* TITLE */}
@@ -276,64 +272,61 @@ export default function FeaturedStorySection() {
 
             {/* BUTTON */}
 
-           <a
-  href={story.buttonUrl || story.uri}
-  className="featured-story-cta"
-  {...(/^(https?:)?\/\//i.test(story.buttonUrl || "")
-    ? { target: "_blank", rel: "noopener noreferrer" }
-    : {})}
->
-  <span>Read Full Article</span>
-  <span>
-    <svg
-      width="14"
-      height="14"
-      viewBox="0 0 14 14"
-      fill="none"
-      aria-hidden="true"
-    >
-      <path
-        d="M3.5 10.5L10.5 3.5M4.5 3.5h6v6"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  </span>
-</a>
+            <a
+              href={buttonUrl}
+              className="featured-story-cta"
+              {...(isExternalUrl
+                ? {
+                    target: "_blank",
+                    rel: "noopener noreferrer",
+                  }
+                : {})}
+            >
+              <span>Read Full Article</span>
+
+              <span>
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 14 14"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M3.5 10.5L10.5 3.5M4.5 3.5h6v6"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </span>
+            </a>
 
           </div>
         </div>
 
-        {/* =========================================
-            DOTS
-        ========================================= */}
+        {/* NAVIGATION DOTS */}
 
         {total > 1 && (
           <div
             className="featured-story-dots"
             role="tablist"
+            aria-label="Featured stories navigation"
           >
             {stories.map((storyItem, index) => (
               <button
                 key={storyItem.id}
                 type="button"
                 role="tab"
-                aria-selected={
-                  index === activeIndex
-                }
-                aria-label={`Show featured story ${
-                  index + 1
-                }`}
+                aria-selected={index === activeIndex}
+                aria-label={`Show featured story ${index + 1}`}
                 className={
                   index === activeIndex
                     ? "featured-story-dot-btn active"
                     : "featured-story-dot-btn"
                 }
-                onClick={() =>
-                  setActiveIndex(index)
-                }
+                onClick={() => setActiveIndex(index)}
               />
             ))}
           </div>
