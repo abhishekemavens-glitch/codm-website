@@ -447,7 +447,7 @@ export default function CaseStudiesGrid() {
                 }
               )}
 
-              {/* NEXT */}
+                          {/* NEXT */}
 
               <button
                 type="button"
@@ -459,23 +459,7 @@ export default function CaseStudiesGrid() {
                 }
                 aria-label="Next page"
               >
-                Next Page
-
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 14 14"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M3.5 10.5L10.5 3.5M4.5 3.5h6v6"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
+                →
               </button>
 
             </nav>
