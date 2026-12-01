@@ -276,27 +276,32 @@ export default function FeaturedStorySection() {
 
             {/* BUTTON */}
 
-            <a
-              href={story.uri}
-              className="featured-story-cta"
-            >
-              <span>Read Full Article</span>
-              <span> <svg
-              width="14"
-              height="14"
-              viewBox="0 0 14 14"
-              fill="none"
-              aria-hidden="true"
-            >
-              <path
-                d="M3.5 10.5L10.5 3.5M4.5 3.5h6v6"
-                stroke="currentColor"
-                strokeWidth="1.6"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg></span>
-            </a>
+           <a
+  href={story.buttonUrl || story.uri}
+  className="featured-story-cta"
+  {...(/^(https?:)?\/\//i.test(story.buttonUrl || "")
+    ? { target: "_blank", rel: "noopener noreferrer" }
+    : {})}
+>
+  <span>Read Full Article</span>
+  <span>
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 14 14"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M3.5 10.5L10.5 3.5M4.5 3.5h6v6"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  </span>
+</a>
 
           </div>
         </div>
