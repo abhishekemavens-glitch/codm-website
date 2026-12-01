@@ -9,6 +9,8 @@ export default function ExpertForm() {
   const [email, setEmail] = useState("");
   const [company, setCompany] = useState("");
   const [message, setMessage] = useState("");
+  const [website, setWebsite] = useState(""); /* spam trap: stays empty */
+  const [errorText, setErrorText] = useState("");
   const [status, setStatus] = useState<Status>("idle");
 
   async function handleSubmit(event: React.FormEvent) {
@@ -16,16 +18,25 @@ export default function ExpertForm() {
     setStatus("submitting");
 
     try {
-      /* TODO: point this at your real endpoint — a WordPress form
-         plugin's REST route, an email API, or a CRM webhook.
-         This placeholder just needs a 2xx response to succeed. */
+      /* /api/contact sends the enquiry to WordPress, which emails the
+         CODM team and saves it under WordPress > Enquiries. */
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, company, message }),
+        body: JSON.stringify({
+          name,
+          email,
+          company,
+          message,
+          website,
+          page: window.location.href,
+        }),
       });
 
-      if (!response.ok) throw new Error("Request failed");
+      if (!response.ok) {
+        const result = await response.json().catch(() => null);
+        throw new Error(result?.error || "Request failed");
+      }
 
       setStatus("success");
       setName("");
@@ -34,6 +45,11 @@ export default function ExpertForm() {
       setMessage("");
     } catch (error) {
       console.error("Expert form submission failed:", error);
+      setErrorText(
+        error instanceof Error && error.message !== "Request failed"
+          ? error.message
+          : ""
+      );
       setStatus("error");
     }
   }
@@ -94,9 +110,21 @@ export default function ExpertForm() {
           />
         </label>
 
+        {/* Hidden spam trap: people never see or fill this */}
+        <input
+          type="text"
+          name="website"
+          value={website}
+          onChange={(event) => setWebsite(event.target.value)}
+          tabIndex={-1}
+          autoComplete="off"
+          aria-hidden="true"
+          style={{ position: "absolute", left: "-9999px", opacity: 0 }}
+        />
+
         {status === "error" && (
           <p className="codm-expert-error">
-            Something went wrong. Please try again.
+            {errorText || "Something went wrong. Please try again."}
           </p>
         )}
 
