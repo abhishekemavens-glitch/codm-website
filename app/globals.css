@@ -14879,3 +14879,381 @@ html.codm-announcement-closed .codm-header, html.codm-announcement-closed .codm-
 
 }
 
+
+
+
+/* ===================================================================
+   DARK MODE - Insights (blog) + Case Study detail pages
+   Components: BlogPostDetail, CaseStudyDetail, TableOfContents, ExpertForm
+   PASTE AT THE VERY END of globals.css (it must come after the light rules).
+   Palette = your site dark tokens: bg #070812, surface #0d1020,
+   text #fff, muted #a7b0c2, border #ffffff1f, accent #806cff
+   =================================================================== */
+
+/* ---------- Page ---------- */
+html[data-theme="dark"] .codm-post,
+.dark .codm-post {
+  background: var(--background) !important;
+  color: #e8ecf7 !important;
+}
+
+/* ---------- Meta, title, byline, share ---------- */
+html[data-theme="dark"] .codm-post-meta,
+.dark .codm-post-meta {
+  color: #8f99b3 !important;
+}
+
+html[data-theme="dark"] .codm-post-title,
+.dark .codm-post-title {
+  color: #ffffff !important;
+}
+
+html[data-theme="dark"] .codm-post-excerpt,
+.dark .codm-post-excerpt {
+  color: #a7b0c2 !important;
+}
+
+html[data-theme="dark"] .codm-post-author,
+html[data-theme="dark"] .codm-post-share,
+.dark .codm-post-author,
+.dark .codm-post-share {
+  color: #a7b0c2 !important;
+}
+
+html[data-theme="dark"] .codm-post-avatar-fallback,
+.dark .codm-post-avatar-fallback {
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #d6dcec !important;
+}
+
+html[data-theme="dark"] .codm-post-sep,
+.dark .codm-post-sep {
+  background: rgba(255, 255, 255, 0.18) !important;
+}
+
+html[data-theme="dark"] .codm-post-share > a,
+.dark .codm-post-share > a {
+  background: #1a1f3d !important;
+  border: 1px solid rgba(150, 160, 255, 0.28) !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="dark"] .codm-post-share > a:hover,
+.dark .codm-post-share > a:hover {
+  background: #806cff !important;
+  border-color: #806cff !important;
+}
+
+/* ---------- Hero image ---------- */
+html[data-theme="dark"] .codm-post-hero,
+.dark .codm-post-hero {
+  background: var(--surface) !important;
+}
+
+html[data-theme="dark"] .codm-post-hero img,
+.dark .codm-post-hero img {
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+/* ---------- Article text ---------- */
+html[data-theme="dark"] .codm-post-content,
+html[data-theme="dark"] .codm-post-content p,
+html[data-theme="dark"] .codm-post-content li,
+.dark .codm-post-content,
+.dark .codm-post-content p,
+.dark .codm-post-content li {
+  color: #b9c2d6 !important;
+}
+
+html[data-theme="dark"] .codm-post-content h2,
+html[data-theme="dark"] .codm-post-content h2 strong,
+html[data-theme="dark"] .codm-post-content strong,
+.dark .codm-post-content h2,
+.dark .codm-post-content h2 strong,
+.dark .codm-post-content strong {
+  color: #ffffff !important;
+}
+
+html[data-theme="dark"] .codm-post-content h3,
+html[data-theme="dark"] .codm-post-content h4,
+.dark .codm-post-content h3,
+.dark .codm-post-content h4 {
+  color: #e8ecf7 !important;
+}
+
+html[data-theme="dark"] .codm-post-content a,
+.dark .codm-post-content a {
+  color: #a597ff !important;
+}
+
+html[data-theme="dark"] .codm-post-content a:hover,
+.dark .codm-post-content a:hover {
+  color: #c4baff !important;
+}
+
+html[data-theme="dark"] .codm-post-content figcaption,
+.dark .codm-post-content figcaption {
+  color: #8f99b3 !important;
+}
+
+html[data-theme="dark"] .codm-post-content blockquote,
+.dark .codm-post-content blockquote {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-left-color: #806cff !important;
+  color: #d6dcec !important;
+}
+
+html[data-theme="dark"] .codm-post-content hr,
+html[data-theme="dark"] .codm-post-content .border-bottom,
+.dark .codm-post-content hr,
+.dark .codm-post-content .border-bottom {
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+/* ---------- Tables ---------- */
+html[data-theme="dark"] .codm-post-content table,
+.dark .codm-post-content table {
+  color: #d6dcec !important;
+}
+
+html[data-theme="dark"] .codm-post-content th,
+html[data-theme="dark"] .codm-post-content td,
+.dark .codm-post-content th,
+.dark .codm-post-content td {
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+html[data-theme="dark"] .codm-post-content th,
+.dark .codm-post-content th {
+  background: rgba(255, 255, 255, 0.07) !important;
+  color: #ffffff !important;
+}
+
+/* ---------- Content cards (benefits / features from WordPress) ---------- */
+html[data-theme="dark"] .codm-post-content .integration-benefits__column,
+.dark .codm-post-content .integration-benefits__column {
+  background: var(--surface) !important;
+}
+
+html[data-theme="dark"] .codm-post-content .integration-benefits__column li,
+html[data-theme="dark"] .codm-post-content .integration-feature,
+.dark .codm-post-content .integration-benefits__column li,
+.dark .codm-post-content .integration-feature {
+  background: var(--surface) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: #e8ecf7 !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="dark"] .codm-post-content .integration-feature__icon,
+.dark .codm-post-content .integration-feature__icon {
+  background: rgba(128, 108, 255, 0.18) !important;
+}
+
+/* ---------- Table of contents ---------- */
+html[data-theme="dark"] .codm-toc,
+.dark .codm-toc {
+  background: var(--surface) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+html[data-theme="dark"] .codm-toc-title,
+.dark .codm-toc-title {
+  color: #ffffff !important;
+}
+
+html[data-theme="dark"] .codm-toc-list a,
+.dark .codm-toc-list a {
+  color: #a7b0c2 !important;
+}
+
+html[data-theme="dark"] .codm-toc-list a:hover,
+.dark .codm-toc-list a:hover {
+  background: rgba(128, 108, 255, 0.12) !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="dark"] .codm-toc-list a.is-active,
+.dark .codm-toc-list a.is-active {
+  background: rgba(128, 108, 255, 0.2) !important;
+  color: #b8acff !important;
+}
+
+html[data-theme="dark"] .codm-toc-num,
+.dark .codm-toc-num {
+  color: #7e88a3 !important;
+}
+
+/* ---------- Code block (already navy: just keep text readable) ---------- */
+html[data-theme="dark"] .codm-post-codeblock,
+.dark .codm-post-codeblock {
+  background: #0a0e24 !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+/* ---------- FAQ, previous/next, related ---------- */
+html[data-theme="dark"] .codm-post-faq-item,
+html[data-theme="dark"] .codm-post-nav-link,
+html[data-theme="dark"] .codm-related-card,
+.dark .codm-post-faq-item,
+.dark .codm-post-nav-link,
+.dark .codm-related-card {
+  background: var(--surface) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+html[data-theme="dark"] .codm-post-faq-item[open],
+html[data-theme="dark"] .codm-post-nav-link:hover,
+html[data-theme="dark"] .codm-related-card:hover,
+.dark .codm-post-faq-item[open],
+.dark .codm-post-nav-link:hover,
+.dark .codm-related-card:hover {
+  border-color: #806cff !important;
+  box-shadow: 0 14px 40px rgba(128, 108, 255, 0.18) !important;
+}
+
+html[data-theme="dark"] .codm-post-faq-title,
+html[data-theme="dark"] .codm-post-faq-question,
+html[data-theme="dark"] .codm-post-nav-title,
+html[data-theme="dark"] .codm-post-related-title,
+html[data-theme="dark"] .codm-related-title,
+.dark .codm-post-faq-title,
+.dark .codm-post-faq-question,
+.dark .codm-post-nav-title,
+.dark .codm-post-related-title,
+.dark .codm-related-title {
+  color: #ffffff !important;
+}
+
+html[data-theme="dark"] .codm-post-faq-answer,
+html[data-theme="dark"] .codm-related-date,
+.dark .codm-post-faq-answer,
+.dark .codm-related-date {
+  color: #a7b0c2 !important;
+}
+
+html[data-theme="dark"] .codm-post-nav-label,
+html[data-theme="dark"] .codm-related-cat,
+.dark .codm-post-nav-label,
+.dark .codm-related-cat {
+  color: #a597ff !important;
+}
+
+html[data-theme="dark"] .codm-related-media,
+.dark .codm-related-media {
+  background: #12162b !important;
+}
+
+/* ---------- "Talk to our Experts" form ---------- */
+html[data-theme="dark"] .codm-expert-form,
+html[data-theme="dark"] .codm-expert-form-success,
+.dark .codm-expert-form,
+.dark .codm-expert-form-success {
+  background: var(--surface) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="dark"] .codm-expert-title,
+html[data-theme="dark"] .codm-expert-field > span,
+html[data-theme="dark"] .codm-expert-field span,
+.dark .codm-expert-title,
+.dark .codm-expert-field > span,
+.dark .codm-expert-field span {
+  color: #ffffff !important;
+}
+
+html[data-theme="dark"] .codm-expert-form-success p,
+.dark .codm-expert-form-success p {
+  color: #a7b0c2 !important;
+}
+
+html[data-theme="dark"] .codm-expert-field input,
+html[data-theme="dark"] .codm-expert-field textarea,
+.dark .codm-expert-field input,
+.dark .codm-expert-field textarea {
+  background: #070812 !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="dark"] .codm-expert-field input::placeholder,
+html[data-theme="dark"] .codm-expert-field textarea::placeholder,
+.dark .codm-expert-field input::placeholder,
+.dark .codm-expert-field textarea::placeholder {
+  color: #6f7a93 !important;
+}
+
+html[data-theme="dark"] .codm-expert-field input:focus,
+html[data-theme="dark"] .codm-expert-field textarea:focus,
+.dark .codm-expert-field input:focus,
+.dark .codm-expert-field textarea:focus {
+  background: #0a0d1f !important;
+  border-color: #806cff !important;
+  box-shadow: 0 0 0 3px rgba(128, 108, 255, 0.22) !important;
+}
+
+html[data-theme="dark"] .codm-expert-submit,
+.dark .codm-expert-submit {
+  background: linear-gradient(90deg, #8b5cf6, #5b4be8) !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="dark"] .codm-expert-error,
+.dark .codm-expert-error {
+  color: #ff7a88 !important;
+}
+
+
+/* ===================================================================
+   CASE STUDIES / INSIGHTS PAGINATION  (light + dark)
+   PASTE AT THE VERY END of globals.css
+   Fixes "Next Page" wrapping onto two lines (arrow dropped below).
+   =================================================================== */
+
+.case-studies-pagination {
+  flex-wrap: wrap;
+}
+
+.case-studies-pagination button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 12px;
+  line-height: 1;
+  transition: background 200ms ease, border-color 200ms ease, color 200ms ease;
+}
+
+.case-studies-pagination button svg {
+  flex: none;
+}
+
+.case-studies-pagination button:not(:disabled):not(.active):hover {
+  border-color: #6c5ce7;
+  color: #6c5ce7;
+}
+
+/* Dark mode */
+html[data-theme="dark"] .case-studies-pagination button,
+.dark .case-studies-pagination button {
+  background: var(--surface);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #d6dcec;
+}
+
+html[data-theme="dark"] .case-studies-pagination button.active,
+.dark .case-studies-pagination button.active {
+  background: #806cff;
+  border-color: #806cff;
+  color: #ffffff;
+}
+
+html[data-theme="dark"] .case-studies-pagination button:not(:disabled):not(.active):hover,
+.dark .case-studies-pagination button:not(:disabled):not(.active):hover {
+  border-color: #806cff;
+  color: #b8acff;
+}
