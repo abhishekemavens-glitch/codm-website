@@ -266,27 +266,10 @@ export default function CaseStudiesGrid() {
       <div className="blog-grid-header">
 
         <div className="blog-grid-heading">
-          <h2>Latest Case Studies</h2>
+          <h2>Latest Insights</h2>
         </div>
 
-     <a href="/insights" className="blog-grid-view-all">
-  View All Blogs
-<svg
-  width="18"
-  height="18"
-  viewBox="0 0 14 14"
-  fill="none"
-  aria-hidden="true"
->
-  <path
-    d="M3 7H11M7.5 3.5L11 7L7.5 10.5"
-    stroke="currentColor"
-    strokeWidth="1.6"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  />
-</svg>
-</a>
+
 
       </div>
 
