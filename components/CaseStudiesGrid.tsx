@@ -4,6 +4,30 @@ import { useEffect, useMemo, useState } from "react";
 
 const PER_PAGE = 12;
 
+/* =========================================================
+   CASE STUDY TAXONOMIES
+   Case studies use their own taxonomies ("Case Study Categories"
+   and "Case Study Tags"), NOT the normal WordPress categories/tags.
+   These two names must match the GraphQL field names on the
+   CaseStudy type. Check them in WordPress > GraphQL > GraphiQL IDE
+   (or in the register_taxonomy() code: graphql_plural_name).
+   ========================================================= */
+const CATEGORY_FIELD = "caseStudyCategories";
+const TAG_FIELD = "caseStudyTags";
+
+/* What to ask for inside each field.
+   caseStudyCategories is a custom field that returns the category objects
+   directly, so it is queried with just "name" (no "nodes").
+   caseStudyTags is the normal taxonomy field, so it uses "nodes { name }". */
+const CATEGORY_SELECTION = "name";
+const TAG_SELECTION = "nodes { name }";
+
+/* Text shown as the first option of each dropdown */
+const CATEGORY_LABEL = "Industries";
+const TAG_LABEL = "Salesforce products";
+
+type Term = { name: string };
+
 type CaseStudy = {
   id: string;
   title: string;
@@ -18,14 +42,13 @@ type CaseStudy = {
     } | null;
   } | null;
 
-  categories?: {
-    nodes: { name: string }[];
-  } | null;
-
-  tags?: {
-    nodes: { name: string }[];
-  } | null;
+  categories?: { nodes: Term[] } | null;
+  tags?: { nodes: Term[] } | null;
 };
+
+/* Raw node from WordPress: taxonomy fields are named by CATEGORY_FIELD / TAG_FIELD */
+type RawCaseStudy = Omit<CaseStudy, "categories" | "tags"> &
+  Record<string, unknown>;
 
 /* WordPress stores each case study at /case-studies/<slug>/ internally
    (that prefix comes from the CPT's rewrite slug), but the public-facing
@@ -39,19 +62,44 @@ function caseStudyHref(uri: string) {
 type CaseStudiesResponse = {
   data?: {
     caseStudies?: {
-      nodes: CaseStudy[];
+      nodes: RawCaseStudy[];
       pageInfo: {
         hasNextPage: boolean;
         endCursor: string | null;
       };
     };
   };
-  errors?: unknown;
+  errors?: { message?: string }[];
 };
+
+/* Accepts every shape WordPress may return:
+   a list [{name}], a connection {nodes:[{name}]}, or a single {name} */
+function termNodes(value: unknown): Term[] {
+  if (!value) return [];
+
+  if (Array.isArray(value)) {
+    return value.filter((t): t is Term => !!t && typeof t.name === "string");
+  }
+
+  const obj = value as { nodes?: unknown; name?: unknown };
+
+  if (Array.isArray(obj.nodes)) {
+    return obj.nodes.filter(
+      (t): t is Term => !!t && typeof (t as Term).name === "string"
+    );
+  }
+
+  if (typeof obj.name === "string") {
+    return [{ name: obj.name }];
+  }
+
+  return [];
+}
 
 export default function CaseStudiesGrid() {
   const [items, setItems] = useState<CaseStudy[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [page, setPage] = useState(1);
 
   const [searchTerm, setSearchTerm] = useState("");
@@ -96,16 +144,12 @@ export default function CaseStudiesGrid() {
                         }
                       }
 
-                      categories {
-                        nodes {
-                          name
-                        }
+                      ${CATEGORY_FIELD} {
+                        ${CATEGORY_SELECTION}
                       }
 
-                      tags {
-                        nodes {
-                          name
-                        }
+                      ${TAG_FIELD} {
+                        ${TAG_SELECTION}
                       }
                     }
 
@@ -133,6 +177,11 @@ export default function CaseStudiesGrid() {
 
           if (result.errors) {
             console.error("GraphQL Error:", result.errors);
+            setError(
+              result.errors
+                .map((e) => e.message || "Unknown GraphQL error")
+                .join(" | ")
+            );
             break;
           }
 
@@ -142,7 +191,14 @@ export default function CaseStudiesGrid() {
             break;
           }
 
-          allItems.push(...caseStudies.nodes);
+          /* Map the taxonomy fields to categories / tags */
+          caseStudies.nodes.forEach((node) => {
+            allItems.push({
+              ...(node as unknown as CaseStudy),
+              categories: { nodes: termNodes(node[CATEGORY_FIELD]) },
+              tags: { nodes: termNodes(node[TAG_FIELD]) },
+            });
+          });
 
           hasNextPage = caseStudies.pageInfo.hasNextPage;
           after = caseStudies.pageInfo.endCursor;
@@ -156,8 +212,11 @@ export default function CaseStudiesGrid() {
         }
 
         setItems(allItems);
-      } catch (error) {
-        console.error("Unable to load case studies:", error);
+      } catch (err) {
+        console.error("Unable to load case studies:", err);
+        setError(
+          err instanceof Error ? err.message : "Unable to load case studies."
+        );
       } finally {
         setLoading(false);
       }
@@ -263,7 +322,7 @@ export default function CaseStudiesGrid() {
 
   /*
    * -----------------------------------------
-   * LOADING
+   * LOADING / ERROR
    * -----------------------------------------
    */
 
@@ -271,6 +330,18 @@ export default function CaseStudiesGrid() {
     return (
       <section className="case-studies-grid-section">
         <div className="case-studies-loading">Loading case studies...</div>
+      </section>
+    );
+  }
+
+  if (error && items.length === 0) {
+    return (
+      <section className="case-studies-grid-section">
+        <div className="case-studies-loading">
+          Unable to load case studies.
+          <br />
+          <small>{error}</small>
+        </div>
       </section>
     );
   }
@@ -284,7 +355,7 @@ export default function CaseStudiesGrid() {
           value={selectedIndustry}
           onChange={(e) => setSelectedIndustry(e.target.value)}
         >
-          <option value="">Industries</option>
+          <option value="">{CATEGORY_LABEL}</option>
           {industryOptions.map((name) => (
             <option key={name} value={name}>
               {name}
@@ -297,7 +368,7 @@ export default function CaseStudiesGrid() {
           value={selectedProduct}
           onChange={(e) => setSelectedProduct(e.target.value)}
         >
-          <option value="">Salesforce products</option>
+          <option value="">{TAG_LABEL}</option>
           {productOptions.map((name) => (
             <option key={name} value={name}>
               {name}
@@ -353,9 +424,24 @@ export default function CaseStudiesGrid() {
 
                   <a href={caseStudyHref(item.uri)} className="case-study-link">
                     Read More
-                    <span> <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-    <path d="M3.5 10.5L10.5 3.5M4.5 3.5h6v6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-  </svg></span>
+                    <span>
+                      {" "}
+                      <svg
+                        width="14"
+                        height="14"
+                        viewBox="0 0 14 14"
+                        fill="none"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M3.5 10.5L10.5 3.5M4.5 3.5h6v6"
+                          stroke="currentColor"
+                          strokeWidth="1.6"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    </span>
                   </a>
                 </div>
               </article>
@@ -407,9 +493,22 @@ export default function CaseStudiesGrid() {
                 disabled={page === totalPages}
                 aria-label="Next page"
               >
-                Next Page  <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-    <path d="M3.5 10.5L10.5 3.5M4.5 3.5h6v6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
+                Next Page{" "}
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 14 14"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M3.5 10.5L10.5 3.5M4.5 3.5h6v6"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
               </button>
             </nav>
           )}
