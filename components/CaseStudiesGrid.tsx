@@ -23,8 +23,8 @@ const CATEGORY_SELECTION = "name";
 const TAG_SELECTION = "nodes { name }";
 
 /* Text shown as the first option of each dropdown */
-const CATEGORY_LABEL = "Industries";
-const TAG_LABEL = "Salesforce products";
+const CATEGORY_LABEL = "Case Study Categories";
+const TAG_LABEL = "Case Study Tags";
 
 type Term = { name: string };
 
