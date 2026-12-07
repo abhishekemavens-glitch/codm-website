@@ -489,40 +489,42 @@ const { ref: heroRevealRef, isVisible: heroVisible } =
             {/* PRIMARY */}
 
             {hero.button1Text && (
-              <a
-                ref={
-                  primaryButtonRef as Ref<HTMLAnchorElement>
-                }
-                href={
-                  hero.button1Url ||
-                  "/contact"
-                }
-                className="
-                  codm-hero-primary-button
-                  codm-magnetic
-                  codm-press
-                  inline-flex
-                  h-[53px]
-                  min-w-[227px]
-                  items-center
-                  justify-center
-                  rounded-full
-                  border
-                  border-transparent
-                  px-5
-                  text-center
-                  font-['Plus_Jakarta_Sans']
-                  text-[18px]
-                  font-medium
-                  leading-none
-                  text-white
-                  transition-all
-                  duration-300
-                  hover:opacity-90
-                "
-              >
-                {hero.button1Text}
-              </a>
+             <a
+  ref={
+    primaryButtonRef as Ref<HTMLAnchorElement>
+  }
+  href={
+    hero.button1Url ||
+    "/contact"
+  }
+  target="_blank"
+  rel="noopener noreferrer"
+  className="
+    codm-hero-primary-button
+    codm-magnetic
+    codm-press
+    inline-flex
+    h-[53px]
+    min-w-[227px]
+    items-center
+    justify-center
+    rounded-full
+    border
+    border-transparent
+    px-5
+    text-center
+    font-['Plus_Jakarta_Sans']
+    text-[18px]
+    font-medium
+    leading-none
+    text-white
+    transition-all
+    duration-300
+    hover:opacity-90
+  "
+>
+  {hero.button1Text}
+</a>
             )}
 
             {/* SECONDARY */}
