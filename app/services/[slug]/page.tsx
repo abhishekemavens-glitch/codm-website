@@ -564,53 +564,53 @@ export default async function ServicePage({
         ================================================= */}
 
     {servicePage.capabilitiesEnabled && (
-      <section>
-        <KeyCapabilities
-          serviceSlug={serviceSlug}
-        />
-      </section>
-    )}
+  <section>
+    <KeyCapabilities
+      serviceSlug={serviceSlug}
+      eyebrow={servicePage.capabilitiesEyebrow || "KEY CAPABILITIES"}
+      heading={servicePage.capabilitiesHeading || "Everything your institution needs"}
+      highlight={servicePage.capabilitiesHighlight || "to move forward."}
+      description={servicePage.capabilitiesDescription || ""}
+    />
+  </section>
+)}
 
+{servicePage.usecasesEnabled && (
+  <section>
+    <UseCasesSection
+      serviceSlug={serviceSlug}
+      eyebrow={servicePage.usecasesEyebrow || "USE CASES"}
+      heading={servicePage.usecasesHeading || "Built for every stage of"}
+      highlight={servicePage.usecasesHighlight || "the learner journey."}
+      description={servicePage.usecasesDescription || ""}
+    />
+  </section>
+)}
 
-    {/* =================================================
-        USE CASES
-        ================================================= */}
+{servicePage.processEnabled && (
+  <section>
+    <ServiceProcess
+      serviceSlug={serviceSlug}
+      eyebrow={servicePage.processEyebrow || "THE CODM DIFFERENCE"}
+      heading={servicePage.processHeading || "From Salesforce platform to"}
+      highlight={servicePage.processHighlight || "measurable outcomes."}
+      description={servicePage.processDescription || ""}
+    />
+  </section>
+)}
 
-    {servicePage.usecasesEnabled && (
-      <section>
-        <UseCasesSection
-          serviceSlug={serviceSlug}
-        />
-      </section>
-    )}
-
-
-    {/* =================================================
-        THE CODM DIFFERENCE
-        ================================================= */}
-
-    {servicePage.processEnabled && (
-      <section>
-        <ServiceProcess
-          serviceSlug={serviceSlug}
-        />
-      </section>
-    )}
-
-
-    {/* =================================================
-        PRODUCT EXPERIENCE
-        ================================================= */}
-
-    {servicePage.productEnabled && (
-      <section>
-        <ProductExperience
-          serviceSlug={serviceSlug}
-          productName={serviceTitle}
-        />
-      </section>
-    )}
-
+{servicePage.productEnabled && (
+  <section>
+    <ProductExperience
+      serviceSlug={serviceSlug}
+      productName={serviceTitle}
+      eyebrow={servicePage.productEyebrow || "PRODUCT EXPERIENCE"}
+      heading={servicePage.productHeading || "See"}
+      highlight={servicePage.productHighlight || "in action"}
+      description={servicePage.productDescription || ""}
+    />
+  </section>
+)}
 
    {/* =================================================
     EXECUTIVE GUIDE - SALES CLOUD
