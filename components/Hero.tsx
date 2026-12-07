@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { Ref } from "react";
-import { 
+import {
   useMagneticButton,
   useScrollScale,
   useRevealSequence,
@@ -359,6 +359,9 @@ export default function Hero() {
                       transition: "none",
                       maskImage: "none",
                       WebkitMaskImage: "none",
+                      opacity: 1,
+                      transform: "none",
+                      visibility: "visible",
                     }}
                   >
                     <img
@@ -378,6 +381,9 @@ export default function Hero() {
                         maskImage: "none",
                         WebkitMaskImage: "none",
                         filter: "none",
+                        opacity: 1,
+                        transform: "none",
+                        visibility: "visible",
                       }}
                     />
                   </div>
