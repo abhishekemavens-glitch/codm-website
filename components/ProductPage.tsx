@@ -816,8 +816,8 @@ export default function ProductPage({
             <div className="codm-pp-split">
               <Reveal distance={20}>
                 <div>
-                <Heading
-  eyebrow="SALES CLOUD OVERVIEW"
+               <Heading
+  eyebrow={intro.eyebrow}
   title={intro.title}
   gradientText={intro.gradientText}
   description={intro.description}
