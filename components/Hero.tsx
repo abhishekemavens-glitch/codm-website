@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { Ref } from "react";
-import {
+import { 
   useMagneticButton,
   useScrollScale,
   useRevealSequence,
