@@ -207,18 +207,26 @@ export default function ContactCTA() {
         <Reveal delay={0.2} className="flex justify-center">
 
           {/* BUTTON */}
-          <a
-            href={cta.buttonUrl || "/contact"}
-            className="contact-cta-button"
-          >
-            {cta.buttonText}
+         <a
+  href={cta.buttonUrl || "/contact"}
+  target="_blank"
+  rel="noopener noreferrer"
+  className="contact-cta-button"
+>
+  {cta.buttonText}
 
-            <span className="codm-header-cta-arrow" aria-hidden="true">
-              <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                <path d="M3.5 10.5L10.5 3.5M4.5 3.5h6v6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </span>
-          </a>
+  <span className="codm-header-cta-arrow" aria-hidden="true">
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+      <path
+        d="M3.5 10.5L10.5 3.5M4.5 3.5h6v6"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  </span>
+</a>
 
         </Reveal>
 
