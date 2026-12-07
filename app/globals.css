@@ -6344,8 +6344,8 @@ html .codm-header .codm-header-cta:hover .codm-header-cta-arrow {
 }
 
 [data-theme="light"] .codm-hero-logos img {
-  mix-blend-mode: multiply;
-  clip-path: inset(0 2.5px 0 0);
+	mix-blend-mode: multiply;
+	/* clip-path: inset(0 2.5px 0 0); */
 }
 
 
