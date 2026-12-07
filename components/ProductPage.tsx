@@ -48,16 +48,17 @@ export type ProductPageData = {
   };
   facts: { enabled: boolean; items: Fact[] };
   intro: {
-    enabled: boolean;
-    title: string;
-    gradientText: string;
-    description: string;
-    primaryLabel: string;
-    primaryUrl: string;
-    secondaryLabel: string;
-    secondaryUrl: string;
-    image: Pair;
-  };
+  enabled: boolean;
+  eyebrow: string;
+  title: string;
+  gradientText: string;
+  description: string;
+  primaryLabel: string;
+  primaryUrl: string;
+  secondaryLabel: string;
+  secondaryUrl: string;
+  image: Pair;
+};
   features: {
     enabled: boolean;
     eyebrow: string;
