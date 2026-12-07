@@ -107,8 +107,8 @@ export default function Hero() {
   const heroMediaRef = useScrollScale();
   const isDark = useIsDark();
 
-const { ref: heroRevealRef, isVisible: heroVisible } =
-  useRevealSequence<HTMLDivElement>(0);
+  const { ref: heroRevealRef, isVisible: heroVisible } =
+    useRevealSequence<HTMLDivElement>(0);
 
   const [hero, setHero] = useState<HeroData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -163,9 +163,7 @@ const { ref: heroRevealRef, isVisible: heroVisible } =
         });
 
         if (!response.ok) {
-          throw new Error(
-            `WordPress request failed: ${response.status}`
-          );
+          throw new Error(`WordPress request failed: ${response.status}`);
         }
 
         const result = await response.json();
@@ -173,17 +171,13 @@ const { ref: heroRevealRef, isVisible: heroVisible } =
         console.log("HERO DATA:", result);
 
         if (result?.errors) {
-          console.error(
-            "HERO GRAPHQL ERRORS:",
-            result.errors
-          );
+          console.error("HERO GRAPHQL ERRORS:", result.errors);
 
           setError(
             result.errors
               .map(
                 (item: { message?: string }) =>
-                  item.message ||
-                  "Unknown GraphQL error"
+                  item.message || "Unknown GraphQL error"
               )
               .join(", ")
           );
@@ -192,24 +186,17 @@ const { ref: heroRevealRef, isVisible: heroVisible } =
           return;
         }
 
-        const heroData =
-          result?.data?.heroes?.nodes?.[0] ?? null;
+        const heroData = result?.data?.heroes?.nodes?.[0] ?? null;
 
         if (!heroData) {
-          setError(
-            "WordPress returned no Hero posts."
-          );
-
+          setError("WordPress returned no Hero posts.");
           setHero(null);
           return;
         }
 
         setHero(heroData);
       } catch (err) {
-        console.error(
-          "HERO FETCH ERROR:",
-          err
-        );
+        console.error("HERO FETCH ERROR:", err);
 
         setError(
           err instanceof Error
@@ -261,9 +248,7 @@ const { ref: heroRevealRef, isVisible: heroVisible } =
             Unable to load Hero from WordPress.
           </p>
 
-          <p className="text-xs text-red-300">
-            {error}
-          </p>
+          <p className="text-xs text-red-300">{error}</p>
         </div>
       </section>
     );
@@ -474,6 +459,7 @@ const { ref: heroRevealRef, isVisible: heroVisible } =
               `}
               style={{ transitionDelay: "0.42s" }}
             >
+              {/* PRIMARY */}
               {hero.button1Text && (
                 <a
                   ref={primaryButtonRef as Ref<HTMLAnchorElement>}
@@ -508,6 +494,7 @@ const { ref: heroRevealRef, isVisible: heroVisible } =
                 </a>
               )}
 
+              {/* SECONDARY */}
               {hero.button2Text && (
                 <a
                   ref={secondaryButtonRef as Ref<HTMLAnchorElement>}
