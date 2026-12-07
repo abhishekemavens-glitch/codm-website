@@ -311,11 +311,7 @@ const { ref: heroRevealRef, isVisible: heroVisible } =
         md:py-24
       "
     >
-
-      {/* =========================================
-          BACKGROUND GLOW
-          ========================================= */}
-
+      {/* BACKGROUND GLOW */}
       <div
         aria-hidden="true"
         className="
@@ -335,265 +331,221 @@ const { ref: heroRevealRef, isVisible: heroVisible } =
         }}
       />
 
-         <div
-  className="
-    relative
-    mx-auto
-    px-5
-  "
->
-
-  <div ref={heroRevealRef}>
-           
-
-        {/* =========================================
-            LOGOS
-            ========================================= */}
-
-        {logos.length > 0 && (
-  <div
-    className={`
-      codm-hero-logos
-      codm-reveal
-      ${heroVisible ? "codm-visible" : ""}
-      mb-8
-      flex
-      flex-wrap
-      items-center
-      justify-center
-      gap-5
-      md:gap-7
-    `}
-    style={{ transitionDelay: "0.05s" }}
-  >
-           {logos.map((logo, index) => {
-  const src =
-    (isDark ? logo.dark || logo.light : logo.light || logo.dark) || "";
-
-  return (
-    <div
-      key={`${src}-${index}`}
-      className="
-        flex
-        h-14
-        min-w-[70px]
-        items-center
-        justify-center
-        overflow-visible
-        md:h-16
-      "
-      style={{
-        animation: "none",
-        transition: "none",
-        maskImage: "none",
-        WebkitMaskImage: "none",
-      }}
-    >
-      <img
-        src={src}
-        alt=""
-        className="
-          h-full
-          max-h-14
-          w-auto
-          max-w-[160px]
-          object-contain
-          md:max-h-16
-        "
-        style={{
-          animation: "none",
-          transition: "none",
-          maskImage: "none",
-          WebkitMaskImage: "none",
-          filter: "none",
-        }}
-      />
-    </div>
-  );
-})}
-
-        {/* =========================================
-            HEADING
-            ========================================= */}
-
-       <h1
-  className={`
-    codm-hero-title
-    codm-reveal-heading
-    ${heroVisible ? "codm-visible" : ""}
-    mx-auto
-    max-w-[950px]
-    text-center
-    text-[44px]
-    font-medium
-    leading-[1.03]
-    tracking-[-0.055em]
-    text-[var(--foreground)]
-    md:text-[64px]
-  `}
-  style={{ transitionDelay: "0.15s" }}
->
-          {mainHeading && (
-            <span className="block">
-              {mainHeading}
-            </span>
-          )}
-
-          {highlight && (
-            <span
-              className="
-                codm-highlight
-                block
-                bg-clip-text
-                text-transparent
-              "
+      <div className="relative mx-auto px-5">
+        {/* REVEAL WRAPPER */}
+        <div ref={heroRevealRef}>
+          {/* LOGOS */}
+          {logos.length > 0 && (
+            <div
+              className={`
+                codm-hero-logos
+                codm-reveal
+                ${heroVisible ? "codm-visible" : ""}
+                mb-8
+                flex
+                flex-wrap
+                items-center
+                justify-center
+                gap-5
+                md:gap-7
+              `}
+              style={{ transitionDelay: "0.05s" }}
             >
-              {highlight}
-            </span>
+              {logos.map((logo, index) => {
+                const src =
+                  (isDark
+                    ? logo.dark || logo.light
+                    : logo.light || logo.dark) || "";
+
+                return (
+                  <div
+                    key={`${src}-${index}`}
+                    className="
+                      flex
+                      h-14
+                      min-w-[70px]
+                      items-center
+                      justify-center
+                      overflow-visible
+                      md:h-16
+                    "
+                    style={{
+                      animation: "none",
+                      transition: "none",
+                      maskImage: "none",
+                      WebkitMaskImage: "none",
+                    }}
+                  >
+                    <img
+                      src={src}
+                      alt=""
+                      className="
+                        h-full
+                        max-h-14
+                        w-auto
+                        max-w-[160px]
+                        object-contain
+                        md:max-h-16
+                      "
+                      style={{
+                        animation: "none",
+                        transition: "none",
+                        maskImage: "none",
+                        WebkitMaskImage: "none",
+                        filter: "none",
+                      }}
+                    />
+                  </div>
+                );
+              })}
+            </div>
           )}
-        </h1>
 
-        {/* =========================================
-            DESCRIPTION
-            ========================================= */}
+          {/* HEADING */}
+          <h1
+            className={`
+              codm-hero-title
+              codm-reveal-heading
+              ${heroVisible ? "codm-visible" : ""}
+              mx-auto
+              max-w-[950px]
+              text-center
+              text-[44px]
+              font-medium
+              leading-[1.03]
+              tracking-[-0.055em]
+              text-[var(--foreground)]
+              md:text-[64px]
+            `}
+            style={{ transitionDelay: "0.15s" }}
+          >
+            {mainHeading && <span className="block">{mainHeading}</span>}
 
-        {description && (
-  <p
-    className={`
-      codm-hero-description
-      codm-reveal
-      ${heroVisible ? "codm-visible" : ""}
-      mx-auto
-      mt-5
-      max-w-[700px]
-      text-center
-      font-['Inter']
-      text-[20px]
-      font-normal
-      leading-[28px]
-      text-[#9AA3B8]
-    `}
-    style={{ transitionDelay: "0.3s" }}
-  >
-    {description}
-  </p>
-)}
-
-        {/* =========================================
-            BUTTONS
-            ========================================= */}
-
-        {(hero.button1Text ||
-          hero.button2Text) && (
-          <div
-  className={`
-    codm-hero-buttons
-    codm-reveal
-    ${heroVisible ? "codm-visible" : ""}
-    mt-8
-    flex
-    flex-wrap
-    items-center
-    justify-center
-    gap-3
-  `}
-  style={{ transitionDelay: "0.42s" }}
->
-
-            {/* PRIMARY */}
-
-            {hero.button1Text && (
-             <a
-  ref={
-    primaryButtonRef as Ref<HTMLAnchorElement>
-  }
-  href={
-    hero.button1Url ||
-    "/contact"
-  }
-  target="_blank"
-  rel="noopener noreferrer"
-  className="
-    codm-hero-primary-button
-    codm-magnetic
-    codm-press
-    inline-flex
-    h-[53px]
-    min-w-[227px]
-    items-center
-    justify-center
-    rounded-full
-    border
-    border-transparent
-    px-5
-    text-center
-    font-['Plus_Jakarta_Sans']
-    text-[18px]
-    font-medium
-    leading-none
-    text-white
-    transition-all
-    duration-300
-    hover:opacity-90
-  "
->
-  {hero.button1Text}
-</a>
-            )}
-
-            {/* SECONDARY */}
-
-            {hero.button2Text && (
-              <a
-                ref={
-                  secondaryButtonRef as Ref<HTMLAnchorElement>
-                }
-                href={
-                  hero.button2Url ||
-                  "/services"
-                }
+            {highlight && (
+              <span
                 className="
-                  codm-hero-secondary-button
-                  codm-magnetic
-                  codm-press
-                  inline-flex
-                  h-[53px]
-                  min-w-[177px]
-                  items-center
-                  justify-center
-                  rounded-full
-                  border
-                  px-5
-                  text-center
-                  font-['Google_Sans_Flex']
-                  text-[18px]
-                  font-medium
-                  leading-none
-                  transition-all
-                  duration-300
-                  hover:scale-[1.02]
+                  codm-highlight
+                  block
+                  bg-clip-text
+                  text-transparent
                 "
               >
-                {hero.button2Text}
-              </a>
+                {highlight}
+              </span>
             )}
+          </h1>
 
-          </div>
-        )}
+          {/* DESCRIPTION */}
+          {description && (
+            <p
+              className={`
+                codm-hero-description
+                codm-reveal
+                ${heroVisible ? "codm-visible" : ""}
+                mx-auto
+                mt-5
+                max-w-[700px]
+                text-center
+                font-['Inter']
+                text-[20px]
+                font-normal
+                leading-[28px]
+                text-[#9AA3B8]
+              `}
+              style={{ transitionDelay: "0.3s" }}
+            >
+              {description}
+            </p>
+          )}
 
+          {/* BUTTONS */}
+          {(hero.button1Text || hero.button2Text) && (
+            <div
+              className={`
+                codm-hero-buttons
+                codm-reveal
+                ${heroVisible ? "codm-visible" : ""}
+                mt-8
+                flex
+                flex-wrap
+                items-center
+                justify-center
+                gap-3
+              `}
+              style={{ transitionDelay: "0.42s" }}
+            >
+              {hero.button1Text && (
+                <a
+                  ref={primaryButtonRef as Ref<HTMLAnchorElement>}
+                  href={hero.button1Url || "/contact"}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="
+                    codm-hero-primary-button
+                    codm-magnetic
+                    codm-press
+                    inline-flex
+                    h-[53px]
+                    min-w-[227px]
+                    items-center
+                    justify-center
+                    rounded-full
+                    border
+                    border-transparent
+                    px-5
+                    text-center
+                    font-['Plus_Jakarta_Sans']
+                    text-[18px]
+                    font-medium
+                    leading-none
+                    text-white
+                    transition-all
+                    duration-300
+                    hover:opacity-90
+                  "
+                >
+                  {hero.button1Text}
+                </a>
+              )}
 
- </div>
-    
-        {/* =========================================
-            HERO MEDIA
-            ========================================= */}
+              {hero.button2Text && (
+                <a
+                  ref={secondaryButtonRef as Ref<HTMLAnchorElement>}
+                  href={hero.button2Url || "/services"}
+                  className="
+                    codm-hero-secondary-button
+                    codm-magnetic
+                    codm-press
+                    inline-flex
+                    h-[53px]
+                    min-w-[177px]
+                    items-center
+                    justify-center
+                    rounded-full
+                    border
+                    px-5
+                    text-center
+                    font-['Google_Sans_Flex']
+                    text-[18px]
+                    font-medium
+                    leading-none
+                    transition-all
+                    duration-300
+                    hover:scale-[1.02]
+                  "
+                >
+                  {hero.button2Text}
+                </a>
+              )}
+            </div>
+          )}
+        </div>
+        {/* END REVEAL WRAPPER */}
 
-        {(hero.videoUrl ||
-          hero.featuredImage?.node?.sourceUrl) && (
-                   <div
-            ref={
-              heroMediaRef as Ref<HTMLDivElement>
-            }
+        {/* HERO MEDIA */}
+        {(hero.videoUrl || hero.featuredImage?.node?.sourceUrl) && (
+          <div
+            ref={heroMediaRef as Ref<HTMLDivElement>}
             className="
               codm-hero-image-section
               codm-hero-media-scale
@@ -603,9 +555,7 @@ const { ref: heroRevealRef, isVisible: heroVisible } =
               w-full
             "
           >
-
             {/* Ambient glow */}
-
             <div
               aria-hidden="true"
               className="
@@ -627,7 +577,6 @@ const { ref: heroRevealRef, isVisible: heroVisible } =
             />
 
             {/* Media frame */}
-
             <div
               className="
                 codm-hero-image-frame
@@ -647,11 +596,6 @@ const { ref: heroRevealRef, isVisible: heroVisible } =
                   overflow-hidden
                 "
               >
-
-                {/* =====================================
-                    VIDEO / IMAGE
-                    ===================================== */}
-
                 {hero.videoUrl ? (
                   <video
                     className="
@@ -667,44 +611,32 @@ const { ref: heroRevealRef, isVisible: heroVisible } =
                     loop
                     playsInline
                     preload="auto"
-                    poster={
-                      hero.featuredImage?.node?.sourceUrl ||
-                      undefined
-                    }
-                    aria-label={
-                      hero.title ||
-                      "CODM Hero Video"
-                    }
+                    poster={hero.featuredImage?.node?.sourceUrl || undefined}
+                    aria-label={hero.title || "CODM Hero Video"}
                   />
                 ) : (
-                  <>
-                    {hero.featuredImage?.node?.sourceUrl && (
-                      <img
-                        src={
-                          hero.featuredImage.node.sourceUrl
-                        }
-                        alt={
-                          hero.featuredImage.node.altText ||
-                          hero.title ||
-                          "CODM Software Dashboard"
-                        }
-                        className="
-                          codm-hero-dashboard-image
-                          block
-                          h-auto
-                          w-full
-                          object-contain
-                        "
-                      />
-                    )}
-                  </>
+                  hero.featuredImage?.node?.sourceUrl && (
+                    <img
+                      src={hero.featuredImage.node.sourceUrl}
+                      alt={
+                        hero.featuredImage.node.altText ||
+                        hero.title ||
+                        "CODM Software Dashboard"
+                      }
+                      className="
+                        codm-hero-dashboard-image
+                        block
+                        h-auto
+                        w-full
+                        object-contain
+                      "
+                    />
+                  )
                 )}
-
               </div>
             </div>
           </div>
         )}
-
       </div>
     </section>
   );
