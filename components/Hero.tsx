@@ -366,37 +366,51 @@ const { ref: heroRevealRef, isVisible: heroVisible } =
     `}
     style={{ transitionDelay: "0.05s" }}
   >
-            {logos.map((logo, index) => {
-              const src =
-                (isDark ? logo.dark || logo.light : logo.light || logo.dark) ||
-                "";
+           {logos.map((logo, index) => {
+  const src =
+    (isDark ? logo.dark || logo.light : logo.light || logo.dark) || "";
 
-              return (
-                <div
-                  key={`${src}-${index}`}
-                  className="
-                    flex
-                    h-10
-                    min-w-[70px]
-                    items-center
-                    justify-center
-                  "
-                >
-                  <img
-                    src={src}
-                    alt=""
-                    className="
-                      max-h-10
-                      w-auto
-                      max-w-[140px]
-                      object-contain
-                    "
-                  />
-                </div>
-              );
-            })}
-          </div>
-        )}
+  return (
+    <div
+      key={`${src}-${index}`}
+      className="
+        flex
+        h-14
+        min-w-[70px]
+        items-center
+        justify-center
+        overflow-visible
+        md:h-16
+      "
+      style={{
+        animation: "none",
+        transition: "none",
+        maskImage: "none",
+        WebkitMaskImage: "none",
+      }}
+    >
+      <img
+        src={src}
+        alt=""
+        className="
+          h-full
+          max-h-14
+          w-auto
+          max-w-[160px]
+          object-contain
+          md:max-h-16
+        "
+        style={{
+          animation: "none",
+          transition: "none",
+          maskImage: "none",
+          WebkitMaskImage: "none",
+          filter: "none",
+        }}
+      />
+    </div>
+  );
+})}
 
         {/* =========================================
             HEADING
