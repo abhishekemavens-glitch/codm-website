@@ -88,18 +88,17 @@ export default function AboutHero({
           )}
 
           {(showPrimary || showSecondary) && (
-           <div className="mt-9 flex flex-wrap items-center gap-4">
-  {showPrimary && (
-    <Link
-      href={hero!.primaryUrl!}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="inline-flex h-[54px] items-center justify-center rounded-full bg-[linear-gradient(90deg,#8b5cf6_0%,#6d4ff0_100%)] px-8 text-[17px] font-medium text-white shadow-[0_10px_30px_-10px_rgba(109,79,240,0.7)] transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6d4ff0]"
-    >
-      {hero!.primaryLabel}
-    </Link>
-  )}
-</div>
+            <div className="mt-9 flex flex-wrap items-center gap-4">
+              {showPrimary && (
+                <Link
+                  href={hero!.primaryUrl!}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-[54px] items-center justify-center rounded-full bg-[linear-gradient(90deg,#8b5cf6_0%,#6d4ff0_100%)] px-8 text-[17px] font-medium text-white shadow-[0_10px_30px_-10px_rgba(109,79,240,0.7)] transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6d4ff0]"
+                >
+                  {hero!.primaryLabel}
+                </Link>
+              )}
 
               {showSecondary && (
                 <Link
@@ -123,43 +122,41 @@ export default function AboutHero({
                  ABOUT PAGE ONLY
                  Rotating technology ecosystem
                  ================================================= */
-        <div className="codm-about-orbit-wrapper">
-  <div className="codm-about-visual">
+              <div className="codm-about-orbit-wrapper">
+                <div className="codm-about-visual">
+                  {/* Light mode */}
+                  <img
+                    src="/codm-orbit-light.png"
+                    alt="CODM Technology Ecosystem"
+                    className="codm-orbit-image codm-orbit-light"
+                    draggable={false}
+                  />
 
-    {/* Light mode */}
-    <img
-      src="/codm-orbit-light.png"
-      alt="CODM Technology Ecosystem"
-      className="codm-orbit-image codm-orbit-light"
-      draggable={false}
-    />
+                  {/* Dark mode */}
+                  <img
+                    src="/codm-orbit-dark.png"
+                    alt="CODM Technology Ecosystem"
+                    className="codm-orbit-image codm-orbit-dark"
+                    draggable={false}
+                  />
 
-    {/* Dark mode */}
-    <img
-      src="/codm-orbit-dark.png"
-      alt="CODM Technology Ecosystem"
-      className="codm-orbit-image codm-orbit-dark"
-      draggable={false}
-    />
-
-    {/* CODM logo: stays fixed while the rings rotate */}
-    <img
-      src="/codm-center-light.png"
-      alt=""
-      aria-hidden="true"
-      className="codm-orbit-logo codm-orbit-logo-light"
-      draggable={false}
-    />
-    <img
-      src="/codm-center-dark.png"
-      alt=""
-      aria-hidden="true"
-      className="codm-orbit-logo codm-orbit-logo-dark"
-      draggable={false}
-    />
-
-  </div>
-</div>
+                  {/* CODM logo: stays fixed while the rings rotate */}
+                  <img
+                    src="/codm-center-light.png"
+                    alt=""
+                    aria-hidden="true"
+                    className="codm-orbit-logo codm-orbit-logo-light"
+                    draggable={false}
+                  />
+                  <img
+                    src="/codm-center-dark.png"
+                    alt=""
+                    aria-hidden="true"
+                    className="codm-orbit-logo codm-orbit-logo-dark"
+                    draggable={false}
+                  />
+                </div>
+              </div>
             ) : (
               /* =================================================
                  ALL OTHER PAGES
