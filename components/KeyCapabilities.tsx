@@ -34,10 +34,18 @@ const AUTO_ROTATE_MS = 7000;
 
 type KeyCapabilitiesProps = {
   serviceSlug?: string;
+  eyebrow?: string;
+  heading?: string;
+  highlight?: string;
+  description?: string;
 };
 
 export default function KeyCapabilities({
   serviceSlug,
+  eyebrow,
+  heading,
+  highlight,
+  description,
 }: KeyCapabilitiesProps) {
   const [items, setItems] = useState<CapabilityItem[]>([]);
   const [activeItem, setActiveItem] = useState(0);
@@ -342,10 +350,11 @@ export default function KeyCapabilities({
             }
           >
             <SectionHeading
-              eyebrow="Key Capabilities"
-              title="Everything your institution needs"
-              gradientText="to move forward."
-            />
+  eyebrow={eyebrow || "Key Capabilities"}
+  title={heading || "Everything your institution needs"}
+  gradientText={highlight || "to move forward."}
+  description={description || undefined}
+/>
           </div>
 
           {/* =================================================
