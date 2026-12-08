@@ -1,25 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { createPortal } from "react-dom";
 import SectionHeading from "@/components/SectionHeading";
-import { Reveal } from "@/components/Reveal"; 
+import { Reveal } from "@/components/Reveal";
 
 /* =========================================================
-   EXECUTIVE GUIDE — "Sales Cloud vs Others"
-
-   All copy comes from WordPress (Executive Guides, defined in
-   codm-headless.php). Every service page has its OWN guide:
+   EXECUTIVE GUIDE
+   Copy comes from WordPress (Executive Guides). The "Get the
+   guide" button opens a form; on submit, /api/guide-request
+   emails the PDF to the visitor and notifies the team.
 
      <ExecutiveGuideSalesCloud serviceSlug="education-cloud" />
-
-   shows the guide whose "Service page slug" field (in WordPress,
-   Executive Guides) is "education-cloud". A guide can list several
-   slugs separated by commas.
-
-   Still supported: <ExecutiveGuideSalesCloud slug="some-entry" />
-   shows one specific entry (by the entry's own URL slug).
-
-   If no guide belongs to the page, the section is hidden.
    Place at: components/ExecutiveGuideSalesCloud.tsx
    ========================================================= */
 
@@ -27,6 +19,7 @@ const WORDPRESS_GRAPHQL_URL =
   "https://lightyellow-echidna-411021.hostingersite.com/graphql/";
 
 type ExecutiveGuide = {
+  databaseId: number;
   serviceSlug?: string | null;
   eyebrow: string | null;
   headingLine1: string | null;
@@ -35,8 +28,6 @@ type ExecutiveGuide = {
   question: string | null;
   questionBody: string | null;
   ctaText: string | null;
-  ctaLink: string | null;
-  pdfUrl: string | null;
   microcopy: string | null;
   cardBrand: string | null;
   cardCategory: string | null;
@@ -69,6 +60,7 @@ function DownloadIcon() {
 }
 
 const GUIDE_FIELDS = `
+  databaseId
   serviceSlug
   eyebrow
   headingLine1
@@ -77,8 +69,6 @@ const GUIDE_FIELDS = `
   question
   questionBody
   ctaText
-  ctaLink
-  pdfUrl
   microcopy
   cardBrand
   cardCategory
@@ -97,6 +87,259 @@ const splitSlugs = (value: string | null | undefined) =>
     .map((part) => part.trim().toLowerCase())
     .filter(Boolean);
 
+/* =========================================================
+   REQUEST FORM (modal)
+   ========================================================= */
+
+function GuideRequestModal({
+  guideId,
+  onClose,
+}: {
+  guideId: number;
+  onClose: () => void;
+}) {
+  const [status, setStatus] = useState<
+    "idle" | "sending" | "success" | "error"
+  >("idle");
+  const [errorMessage, setErrorMessage] = useState("");
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKey);
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [onClose]);
+
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (status === "sending") return;
+
+    const form = new FormData(e.currentTarget);
+
+    setStatus("sending");
+    setErrorMessage("");
+
+    try {
+      const res = await fetch("/api/guide-request", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          guideId,
+          firstName: String(form.get("firstName") ?? "").trim(),
+          lastName: String(form.get("lastName") ?? "").trim(),
+          email: String(form.get("email") ?? "").trim(),
+          phone: String(form.get("phone") ?? "").trim(),
+          website: String(form.get("website") ?? ""), // honeypot
+        }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        setErrorMessage(
+          data?.message || "Something went wrong. Please try again."
+        );
+        setStatus("error");
+        return;
+      }
+
+      setStatus("success");
+    } catch {
+      setErrorMessage("Network error. Please try again.");
+      setStatus("error");
+    }
+  }
+
+  const inputClass =
+    "mt-2 w-full rounded-xl border border-[#d9dbe6] bg-white px-4 py-3.5 text-[15px] text-[#0f1230] outline-none transition placeholder:text-[#9aa0b4] focus:border-[#7257ee] focus:ring-2 focus:ring-[#7257ee]/20 dark:border-[#2a2e52] dark:bg-[#1b1e3a] dark:text-white";
+
+  const labelClass =
+    "block text-sm font-semibold text-[#2b2f45] dark:text-[#d6d9ee]";
+
+  return createPortal(
+    <div
+      className="fixed inset-0 z-[9999] flex items-center justify-center overflow-y-auto bg-black/50 p-4 backdrop-blur-[2px]"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Request the executive guide"
+    >
+      <div className="relative my-auto w-full max-w-[440px] overflow-hidden rounded-[24px] bg-white shadow-[0_30px_80px_rgba(20,15,60,0.35)] dark:bg-[#12142a]">
+        <div className="h-2 bg-gradient-to-r from-[#8B5CF6] to-[#6D4AFF]" />
+
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close"
+          className="absolute right-5 top-6 flex h-8 w-8 items-center justify-center rounded-full text-[#6b7086] transition hover:bg-black/5 hover:text-[#0f1230] dark:hover:bg-white/10 dark:hover:text-white"
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+          >
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+
+        <div className="px-8 pb-8 pt-8">
+          <p className="text-[12px] font-semibold uppercase tracking-[0.2em] text-[#6D4AFF]">
+            Executive Guide
+          </p>
+
+          {status === "success" ? (
+            <div className="py-6">
+              <h3 className="text-[26px] font-semibold leading-[1.25] text-[#0f1230] dark:text-white">
+                Check your inbox
+              </h3>
+              <p className="mt-3 text-[15px] leading-[1.6] text-[#5b5f73] dark:text-[#a3a8c3]">
+                We have emailed the guide to you. If you can&apos;t see it
+                within a few minutes, please check your spam folder.
+              </p>
+              <button
+                type="button"
+                onClick={onClose}
+                className="mt-7 w-full rounded-xl bg-gradient-to-r from-[#6D4AFF] to-[#8B5CF6] px-6 py-4 text-sm font-semibold uppercase tracking-[0.1em] text-white"
+              >
+                Close
+              </button>
+            </div>
+          ) : (
+            <>
+              <h3 className="mt-3 text-[26px] font-semibold leading-[1.25] text-[#0f1230] dark:text-white">
+                Where should we send your copy?
+              </h3>
+
+              <form onSubmit={handleSubmit} className="mt-7" noValidate={false}>
+                {/* honeypot: hidden from people, bots fill it */}
+                <div
+                  aria-hidden="true"
+                  style={{
+                    position: "absolute",
+                    left: "-9999px",
+                    height: 0,
+                    overflow: "hidden",
+                  }}
+                >
+                  <label>
+                    Website
+                    <input
+                      type="text"
+                      name="website"
+                      tabIndex={-1}
+                      autoComplete="off"
+                    />
+                  </label>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className={labelClass} htmlFor="guide-first">
+                      First Name <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      id="guide-first"
+                      name="firstName"
+                      type="text"
+                      required
+                      autoComplete="given-name"
+                      placeholder="John"
+                      className={inputClass}
+                    />
+                  </div>
+
+                  <div>
+                    <label className={labelClass} htmlFor="guide-last">
+                      Last Name <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      id="guide-last"
+                      name="lastName"
+                      type="text"
+                      required
+                      autoComplete="family-name"
+                      placeholder="Doe"
+                      className={inputClass}
+                    />
+                  </div>
+                </div>
+
+                <div className="mt-5">
+                  <label className={labelClass} htmlFor="guide-email">
+                    Email <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    id="guide-email"
+                    name="email"
+                    type="email"
+                    required
+                    autoComplete="email"
+                    placeholder="john.doe@example.com"
+                    className={inputClass}
+                  />
+                </div>
+
+                <div className="mt-5">
+                  <label className={labelClass} htmlFor="guide-phone">
+                    Phone{" "}
+                    <span className="font-normal text-[#8a8fa6]">
+                      (optional)
+                    </span>
+                  </label>
+                  <input
+                    id="guide-phone"
+                    name="phone"
+                    type="tel"
+                    autoComplete="tel"
+                    placeholder="+44 7XXX XXXXXX"
+                    className={inputClass}
+                  />
+                </div>
+
+                {status === "error" && (
+                  <p
+                    role="alert"
+                    className="mt-5 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-300"
+                  >
+                    {errorMessage}
+                  </p>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={status === "sending"}
+                  className="mt-7 w-full rounded-xl bg-gradient-to-r from-[#6D4AFF] to-[#8B5CF6] px-6 py-4 text-sm font-semibold uppercase tracking-[0.1em] text-white shadow-[0_14px_34px_rgba(99,79,240,0.32)] transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:translate-y-0"
+                >
+                  {status === "sending" ? "Sending..." : "Send me the guide"}
+                </button>
+              </form>
+            </>
+          )}
+        </div>
+      </div>
+    </div>,
+    document.body
+  );
+}
+
+/* =========================================================
+   SECTION
+   ========================================================= */
+
 export default function ExecutiveGuideSalesCloud({
   serviceSlug,
   slug,
@@ -107,6 +350,7 @@ export default function ExecutiveGuideSalesCloud({
   slug?: string;
 }) {
   const [guide, setGuide] = useState<ExecutiveGuide | null>(null);
+  const [formOpen, setFormOpen] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -212,8 +456,6 @@ export default function ExecutiveGuideSalesCloud({
             ================================================= */}
         <Reveal distance={30} duration={0.8}>
           <div className="max-w-[560px]">
-            {/* Eyebrow + gradient title + description: the shared
-                SectionHeading, so this matches every other section */}
             <SectionHeading
               align="left"
               eyebrow={guide.eyebrow ?? ""}
@@ -235,16 +477,14 @@ export default function ExecutiveGuideSalesCloud({
             )}
 
             {guide.ctaText && (
-              <a
-                href={guide.pdfUrl || guide.ctaLink || "#"}
-                {...(guide.pdfUrl
-                  ? { target: "_blank", rel: "noopener noreferrer" }
-                  : {})}
+              <button
+                type="button"
+                onClick={() => setFormOpen(true)}
                 className="mt-9 inline-flex items-center gap-3 rounded-xl bg-gradient-to-r from-[#4F46E5] to-[#8B5CF6] px-8 py-4 text-sm font-medium uppercase tracking-[0.1em] text-white shadow-[0_14px_34px_rgba(99,79,240,0.32)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_44px_rgba(99,79,240,0.42)]"
               >
                 <DownloadIcon />
                 <span>{guide.ctaText}</span>
-              </a>
+              </button>
             )}
 
             {guide.microcopy && (
@@ -319,6 +559,13 @@ export default function ExecutiveGuideSalesCloud({
           </div>
         </Reveal>
       </div>
+
+      {formOpen && (
+        <GuideRequestModal
+          guideId={guide.databaseId}
+          onClose={() => setFormOpen(false)}
+        />
+      )}
     </section>
   );
 }
