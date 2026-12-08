@@ -1,3 +1,6 @@
+
+import type { Metadata } from "next";
+
 import Hero from "../components/Hero";
 import Industries from "../components/Industries";
 import WhyCodm from "../components/WhyCodm";
@@ -7,6 +10,12 @@ import Testimonials from "../components/Testimonials";
 import LatestBlogs from "../components/LatestBlogs";
 import ContactCTA from "../components/ContactCTA";
 import { Reveal } from "@/components/Reveal";
+import { getWordPressSEO } from "@/lib/seo";
+
+/* Fetch homepage SEO directly from WordPress Yoast */
+export async function generateMetadata(): Promise<Metadata> {
+  return getWordPressSEO("/");
+}
 
 /* Heading text managed in WordPress > Homepage Manager.
    Any field can be empty: the section then keeps its own built-in text. */
@@ -63,7 +72,11 @@ const FALLBACK_SECTIONS: HomepageSection[] = [
   "testimonials",
   "latestBlogs",
   "contactCta",
-].map((key, index) => ({ key, enabled: true, order: index + 1 }));
+].map((key, index) => ({
+  key,
+  enabled: true,
+  order: index + 1,
+}));
 
 async function getHomepageSettings(): Promise<HomepageSection[]> {
   try {
@@ -111,7 +124,9 @@ async function getHomepageSettings(): Promise<HomepageSection[]> {
   }
 }
 
-function toHeading(section: HomepageSection): SectionHeading | undefined {
+function toHeading(
+  section: HomepageSection
+): SectionHeading | undefined {
   const heading: SectionHeading = {
     eyebrow: section.eyebrow?.trim() || undefined,
     title: section.title?.trim() || undefined,
@@ -127,7 +142,9 @@ function toHeading(section: HomepageSection): SectionHeading | undefined {
 export default async function Home() {
   const sections = await getHomepageSettings();
 
-  const sortedSections = [...sections].sort((a, b) => a.order - b.order);
+  const sortedSections = [...sections].sort(
+    (a, b) => a.order - b.order
+  );
 
   return (
     <main className="relative min-h-screen overflow-x-hidden">
