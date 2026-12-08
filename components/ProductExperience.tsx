@@ -31,11 +31,19 @@ const WORDPRESS_GRAPHQL_URL =
 type ProductExperienceProps = {
   serviceSlug?: string;
   productName?: string;
+  eyebrow?: string;
+  heading?: string;
+  highlight?: string;
+  description?: string;
 };
 
 export default function ProductExperience({
   serviceSlug,
   productName,
+  eyebrow,
+  heading,
+  highlight,
+  description,
 }: ProductExperienceProps) {
   const [tabs, setTabs] = useState<ExperienceTab[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -114,11 +122,14 @@ setActiveIndex(0);
     >
       <div className="mx-auto max-w-[1250px]">
         <SectionHeading
-          eyebrow="Product Experience"
-          title={`See ${productName || "Education Cloud"}`}
-          gradientText="in action"
-         description={`We connect strategy, technology, and people so ${productName || "Education Cloud"} becomes a platform your institution can grow into.`}
-        />
+  eyebrow={eyebrow || "Product Experience"}
+  title={heading || `See ${productName || "Education Cloud"}`}
+  gradientText={highlight || "in action"}
+  description={
+    description ||
+    `We connect strategy, technology, and people so ${productName || "Education Cloud"} becomes a platform your institution can grow into.`
+  }
+/>
 
         {tabs.length > 0 && (
           <div className="mt-9 flex justify-center">
