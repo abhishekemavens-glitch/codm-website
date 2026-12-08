@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
 import { buildWordPressMetadata, type YoastSEO } from "@/lib/seo";
 
-
 import KeyCapabilities from "@/components/KeyCapabilities";
 import UseCasesSection from "@/components/UseCasesSection";
 import ServiceProcess from "@/components/ServiceProcess";
