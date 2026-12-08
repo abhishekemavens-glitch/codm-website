@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import {
+  buildWordPressMetadata,
+  type YoastSEO,
+} from "@/lib/seo";
 
 import PageShell from "@/components/PageShell";
 import AboutHero from "@/components/AboutHero"; 
@@ -143,7 +147,7 @@ const WORDPRESS_ORIGIN =
 
 type WpPage = {
   title: string;
-
+  seo?: YoastSEO | null;
   content: string | null;
 
   featuredImage: {
@@ -172,6 +176,7 @@ type WpPage = {
 type WpPost = {
   id: string;
   title: string;
+   seo?: YoastSEO | null;
   content: string | null;
   excerpt: string | null;
   uri: string;
@@ -276,6 +281,11 @@ const PAGE_FIELDS = `
 
     secondaryLabel
     secondaryUrl
+  }
+
+  seo {
+    title
+    metaDesc
   }
 `;
 
@@ -485,6 +495,7 @@ async function getPost(
 
 type WpCaseStudy = {
   title: string;
+  seo?: YoastSEO | null;
   content: string | null;
   excerpt: string | null;
   uri: string;
