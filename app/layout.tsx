@@ -1,3 +1,4 @@
+
 import type { Metadata } from "next";
 import "./globals.css";
 
@@ -8,22 +9,21 @@ import PageLoader from "../components/PageLoader";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 
-
 export const metadata: Metadata = {
   title: "CODM Software Limited | Top Salesforce Partner",
+
   description:
     "Expert Salesforce consulting, AI development, and custom software solutions from CODM Software Limited.",
 
   metadataBase: new URL("https://codm-frontend.vercel.app"),
 
+  // Keep browser favicon separate from social preview images
   icons: {
-    icon: [
-      { url: "/favicon.ico", sizes: "48x48" },
-      { url: "/icon.png", type: "image/png", sizes: "512x512" },
-    ],
+    icon: "/favicon.ico",
     apple: "/apple-icon.png",
   },
 
+  // WhatsApp, Facebook and LinkedIn preview metadata
   openGraph: {
     title: "CODM Software Limited | Top Salesforce Partner",
     description:
@@ -33,14 +33,19 @@ export const metadata: Metadata = {
     type: "website",
   },
 
+  // Twitter / X preview metadata
   twitter: {
     card: "summary",
     title: "CODM Software Limited | Top Salesforce Partner",
     description:
       "Expert Salesforce consulting, AI development, and custom software solutions from CODM Software Limited.",
   },
-};
 
+  robots: {
+    index: true,
+    follow: true,
+  },
+};
 
 export default function RootLayout({
   children,
