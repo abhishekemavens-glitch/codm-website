@@ -694,12 +694,11 @@ export async function generateStaticParams() {
    METADATA
 ========================================================= */
 
+
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{
-    slug: string[];
-  }>;
+  params: Promise<{ slug: string[] }>;
 }): Promise<Metadata> {
   const { slug } = await params;
 
@@ -707,98 +706,81 @@ export async function generateMetadata({
     slug.length >= 2 &&
     slug[0].toLowerCase() === "services";
 
-  /*
-   * =======================================================
-   * FIRST: CHECK WORDPRESS PAGES — full path
-   * =======================================================
-   */
+  // 1. Check WordPress pages
+  const page = await getPage(slug);
+  let fallbackPage = page;
 
-  let page = await getPage(slug);
-
-  /*
-   * =======================================================
-   * SECOND: CHECK WORDPRESS PAGES — just the last slug
-   * segment, matching the fallback used on the page itself.
-   * =======================================================
-   */
-
-  if (!page && isServiceDetailPage) {
-    const serviceSlugForPage = slug[1];
-
-    if (serviceSlugForPage) {
-      page = await getPage([serviceSlugForPage]);
-    }
+  if (!fallbackPage && isServiceDetailPage) {
+    fallbackPage = await getPage([slug[slug.length - 1]]);
   }
 
-  if (page) {
-    return {
-      title: `${page.title} | CODM`,
-    };
+  if (fallbackPage) {
+    return buildWordPressMetadata({
+      uri: `/${slug.join("/")}/`,
+      fallbackTitle: `${fallbackPage.title} | CODM`,
+      seo: fallbackPage.seo,
+    });
   }
 
-  /*
-   * =======================================================
-   * THIRD: CHECK SERVICE CPT
-   * =======================================================
-   */
-
+  // 2. Check Service custom post type
   if (isServiceDetailPage) {
     const service = await getService(slug);
 
     if (service) {
-      return {
-        title: `${service.title} | CODM`,
-      };
+      return buildWordPressMetadata({
+        uri: `/${slug.join("/")}/`,
+        fallbackTitle: `${service.title} | CODM`,
+        seo: service.seo,
+      });
     }
   }
 
-  /*
-   * =======================================================
-   * FOURTH: CHECK WORDPRESS BLOG POSTS
-   * =======================================================
-   */
+  // 3. Check blog posts
+  const isBlogDetailPage =
+    slug.length === 2 &&
+    slug[0].toLowerCase() === "blogs";
 
-  const post = await getPost(slug);
+  const post = await getPost(
+    isBlogDetailPage ? [slug[1]] : slug
+  );
 
   if (post) {
-    return {
-      title: `${post.title} | CODM`,
-    };
+    return buildWordPressMetadata({
+      uri: `/${slug.join("/")}/`,
+      fallbackTitle: `${post.title} | CODM`,
+      seo: post.seo,
+      type: "article",
+    });
   }
 
-  /*
-   * =======================================================
-   * CASE STUDY: /case-studies/<slug>  or  /<slug>
-   * =======================================================
-   */
-
-  const caseStudySlugForMeta =
+  // 4. Check case studies
+  const caseStudySlug =
     slug.length === 2 && slug[0].toLowerCase() === "case-studies"
       ? slug[1]
       : slug.length === 1
-      ? slug[0]
-      : null;
+        ? slug[0]
+        : null;
 
-  if (caseStudySlugForMeta) {
-    const caseStudy = await getCaseStudy(caseStudySlugForMeta);
+  if (caseStudySlug) {
+    const caseStudy = await getCaseStudy(caseStudySlug);
 
     if (caseStudy) {
-      return {
-        title: `${caseStudy.title} | CODM`,
-      };
+      return buildWordPressMetadata({
+        uri: `/${slug.join("/")}/`,
+        fallbackTitle: `${caseStudy.title} | CODM`,
+        seo: caseStudy.seo,
+        type: "article",
+      });
     }
   }
 
-  /*
-   * =======================================================
-   * NOT FOUND
-   * =======================================================
-   */
-
+  // 5. Not found
   return {
     title: "Page not found | CODM",
+    robots: { index: false, follow: false },
   };
 }
+
 /* =========================================================
    PAGE
 ========================================================= */
