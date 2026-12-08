@@ -15,7 +15,7 @@ const WORDPRESS_GRAPHQL_URL =
 /* =========================================================
    SERVICE PAGE DATA
 ========================================================= */
-
+ 
 type ServicePageData = {
   databaseId: number;
   title: string;
