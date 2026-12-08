@@ -12,6 +12,13 @@ export const metadata: Metadata = {
   title: "CODM Software | Salesforce, AI & Enterprise Technology",
   description:
     "CODM delivers Salesforce, AI, Agentforce and custom software solutions for modern enterprises.",
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "48x48" },
+      { url: "/icon.png", type: "image/png", sizes: "512x512" },
+    ],
+    apple: "/apple-icon.png",
+  },
 };
 
 export default function RootLayout({
