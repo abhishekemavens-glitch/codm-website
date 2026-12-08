@@ -22,10 +22,18 @@ const WORDPRESS_GRAPHQL_URL =
 
 type UseCasesSectionProps = {
   serviceSlug?: string;
+  eyebrow?: string;
+  heading?: string;
+  highlight?: string;
+  description?: string;
 };
 
 export default function UseCasesSection({
   serviceSlug,
+  eyebrow,
+  heading,
+  highlight,
+  description,
 }: UseCasesSectionProps) {
   const [items, setItems] = useState<UseCaseItem[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -185,11 +193,14 @@ export default function UseCasesSection({
         ================================================= */}
 
         <SectionHeading
-          eyebrow="Use Cases"
-          title="Built for every stage of"
-          gradientText="the learner journey."
-          description="We combine Salesforce depth with product-grade engineering, so transformation lands as working software not slideware."
-        />
+  eyebrow={eyebrow || "Use Cases"}
+  title={heading || "Built for every stage of"}
+  gradientText={highlight || "the learner journey."}
+  description={
+    description ||
+    "We combine Salesforce depth with product-grade engineering, so transformation lands as working software not slideware."
+  }
+/>
 
         {/* =================================================
             USE CASES PANEL
