@@ -464,15 +464,16 @@ export default function UseCasesSection({
         }
 
         .codm-usecase-decor {
-          position: absolute;
-          top: 0;
-          right: 0;
-          bottom: 0;
-          width: 45%;
-          pointer-events: none;
-          color: var(--accent);
-          opacity: 0.14;
-        }
+  display: none;
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 45%;
+  pointer-events: none;
+  color: var(--accent);
+  opacity: 0.14;
+}
 
         .codm-decor-cap {
           position: absolute;
