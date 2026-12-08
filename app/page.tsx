@@ -1,4 +1,4 @@
-
+ 
 import type { Metadata } from "next";
 
 import Hero from "../components/Hero";
