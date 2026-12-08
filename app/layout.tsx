@@ -1,4 +1,3 @@
-
 import type { Metadata } from "next";
 import "./globals.css";
 
@@ -9,15 +8,17 @@ import PageLoader from "../components/PageLoader";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 
-export const metadata: Metadata = {
-  title: "CODM Software Limited | Top Salesforce Partner",
+const SITE_TITLE = "CODM Software Limited | Top Salesforce Partner";
+const SITE_DESCRIPTION =
+  "Expert Salesforce consulting, AI development, and custom software solutions from CODM Software Limited.";
 
-  description:
-    "Expert Salesforce consulting, AI development, and custom software solutions from CODM Software Limited.",
+export const metadata: Metadata = {
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
 
   metadataBase: new URL("https://codm-frontend.vercel.app"),
 
-  // Keep browser favicon separate from social preview images
+  // Browser favicon, kept separate from social preview images
   icons: {
     icon: "/favicon.ico",
     apple: "/apple-icon.png",
@@ -25,20 +26,27 @@ export const metadata: Metadata = {
 
   // WhatsApp, Facebook and LinkedIn preview metadata
   openGraph: {
-    title: "CODM Software Limited | Top Salesforce Partner",
-    description:
-      "Expert Salesforce consulting, AI development, and custom software solutions from CODM Software Limited.",
-    url: "https://codm-frontend.vercel.app/",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    url: "/",
     siteName: "CODM Software Limited",
     type: "website",
+    images: [
+      {
+        url: "/og-image.png", // place a 1200x630 image at public/og-image.png
+        width: 1200,
+        height: 630,
+        alt: "CODM Software Limited",
+      },
+    ],
   },
 
   // Twitter / X preview metadata
   twitter: {
-    card: "summary",
-    title: "CODM Software Limited | Top Salesforce Partner",
-    description:
-      "Expert Salesforce consulting, AI development, and custom software solutions from CODM Software Limited.",
+    card: "summary_large_image",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: ["/og-image.png"],
   },
 
   robots: {
