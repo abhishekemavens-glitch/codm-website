@@ -21,6 +21,7 @@ type ServicePageData = {
   databaseId: number;
   title: string;
   slug: string;
+  seo?: YoastSEO | null;
 
   /* HERO */
   serviceHero: {
@@ -92,9 +93,14 @@ async function getServicePage(
           query GetServicePage {
             servicePages(first: 50) {
               nodes {
-                databaseId
-                title
-                slug
+  databaseId
+  title
+  slug
+
+  seo {
+    title
+    metaDesc
+  }
 
                 serviceHero {
                   eyebrow
@@ -206,6 +212,31 @@ async function getServicePage(
 /* =========================================================
    PAGE
 ========================================================= */
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+
+  const serviceSlug = slug.trim().toLowerCase();
+
+  const servicePage = await getServicePage(serviceSlug);
+
+  if (!servicePage) {
+    return {
+      title: "Service not found | CODM",
+    };
+  }
+
+  return buildWordPressMetadata({
+    uri: `/services/${slug}/`,
+    fallbackTitle: `${servicePage.title} | CODM`,
+    seo: servicePage.seo,
+    fallbackDescription: servicePage.serviceHero?.description,
+  });
+}
 
 export default async function ServicePage({
   params,
