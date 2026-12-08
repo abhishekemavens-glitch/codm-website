@@ -1,11 +1,20 @@
+"use client";
+
+import { useEffect, useState } from "react";
+
+const WORDPRESS_GRAPHQL_URL =
+  "https://lightyellow-echidna-411021.hostingersite.com/graphql/";
+
+type PartnersData = {
+  eyebrow: string | null;
+  headingLine1: string | null;
+  headingLine2: string | null;
+  stats: { value: string | null; label: string | null }[] | null;
+  badges: { text: string | null }[] | null;
+};
+
 type Props = {
-  data?: {
-    eyebrow: string | null;
-    headingLine1: string | null;
-    headingLine2: string | null;
-    stats: { value: string | null; label: string | null }[] | null;
-    badges: { text: string | null }[] | null;
-  } | null;
+  data?: PartnersData | null;
 };
 
 const FALLBACK = {
@@ -26,7 +35,65 @@ const FALLBACK = {
   ],
 };
 
-export default function PartnersInSuccess({ data }: Props) {
+export default function PartnersInSuccess({ data: dataProp }: Props) {
+  const [fetched, setFetched] = useState<PartnersData | null>(null);
+  const [loading, setLoading] = useState(!dataProp);
+
+  useEffect(() => {
+    // If a parent already passed data, don't fetch again.
+    if (dataProp) return;
+
+    let cancelled = false;
+
+    async function load() {
+      try {
+        const res = await fetch(WORDPRESS_GRAPHQL_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            query: `
+              {
+                partnersInSuccess {
+                  eyebrow
+                  headingLine1
+                  headingLine2
+                  stats { value label }
+                  badges { text }
+                }
+              }
+            `,
+          }),
+        });
+
+        const json = await res.json();
+
+        if (json.errors) {
+          console.error("PartnersInSuccess GraphQL error:", json.errors);
+          return;
+        }
+
+        if (!cancelled) {
+          setFetched(json?.data?.partnersInSuccess ?? null);
+        }
+      } catch (error) {
+        console.error("Failed to load PartnersInSuccess:", error);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+
+    load();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [dataProp]);
+
+  // Wait for WordPress so the old text never flashes before the real text.
+  if (loading) return null;
+
+  const data = dataProp ?? fetched;
+
   const eyebrow = data?.eyebrow || FALLBACK.eyebrow;
   const line1 = data?.headingLine1 || FALLBACK.headingLine1;
   const line2 = data?.headingLine2 || FALLBACK.headingLine2;
