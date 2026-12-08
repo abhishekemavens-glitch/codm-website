@@ -324,6 +324,10 @@ const POST_FIELDS = `
       }
     }
   }
+  seo {
+    title
+    metaDesc
+  }
 `;
 
 /* =========================================================
@@ -565,9 +569,14 @@ const CASE_STUDY_FIELDS = `
     avatarUrl
   }
 
-  caseStudyCategories {
+    caseStudyCategories {
     databaseId
     name
+  }
+
+  seo {
+    title
+    metaDesc
   }
 `;
 
