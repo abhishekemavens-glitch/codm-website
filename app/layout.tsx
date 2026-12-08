@@ -18,11 +18,7 @@ export const metadata: Metadata = {
 
   metadataBase: new URL("https://codm-frontend.vercel.app"),
 
-  // Browser favicon, kept separate from social preview images
-  icons: {
-    icon: "/favicon.ico",
-    apple: "/apple-icon.png",
-  },
+
 
   // WhatsApp, Facebook and LinkedIn preview metadata
   openGraph: {
