@@ -48,10 +48,18 @@ type CodmDifferenceData = {
 
 type ServiceProcessProps = {
   serviceSlug?: string;
+  eyebrow?: string;
+  heading?: string;
+  highlight?: string;
+  description?: string;
 };
 
 export default function ServiceProcess({
   serviceSlug,
+  eyebrow: eyebrowOverride,
+  heading: headingOverride,
+  highlight: highlightOverride,
+  description: descriptionOverride,
 }: ServiceProcessProps) {
   const [data, setData] =
     useState<CodmDifferenceData | null>(null);
@@ -234,10 +242,10 @@ export default function ServiceProcess({
    * HEADING
    */
 
-  const eyebrow = fields.eyebrow ?? "";
-  const heading = fields.heading ?? "";
-  const highlight = fields.highlight ?? "";
-  const description = fields.description ?? "";
+  const eyebrow = eyebrowOverride || fields.eyebrow || "";
+const heading = headingOverride || fields.heading || "";
+const highlight = highlightOverride || fields.highlight || "";
+const description = descriptionOverride || fields.description || "";
 
   /*
    * CTA
