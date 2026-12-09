@@ -132,7 +132,7 @@ export default function Hero() {
           headers: {
             "Content-Type": "application/json",
           },
-                    body: JSON.stringify({
+          body: JSON.stringify({
             query: `
               query GetHero {
                 heroes(first: 1) {
@@ -165,6 +165,7 @@ export default function Hero() {
               }
             `,
           }),
+        });
 
         if (!response.ok) {
           throw new Error(`WordPress request failed: ${response.status}`);
