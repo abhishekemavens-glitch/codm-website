@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import { parseMegaMenuLinks, type MegaMenuLink } from "./MegaMenu";
 
 type FooterData = {
   mainLogo: string;
@@ -11,6 +12,7 @@ type FooterData = {
   services: string;
   aiLlm: string;
   industries: string;
+  company: string;
   leftLogo1: string;
   leftLogo2: string;
   leftLogo3: string;
@@ -20,11 +22,6 @@ type FooterData = {
   certificationLogo3: string;
   certificationLogo4: string;
   copyright: string;
-};
-
-type FooterLink = {
-  label: string;
-  url: string;
 };
 
 const WORDPRESS_GRAPHQL_URL =
@@ -79,6 +76,14 @@ export default function Footer() {
   const [footer, setFooter] = useState<FooterData | null>(null);
   const [openSections, setOpenSections] = useState<string[]>([]);
 
+  /* "Cloud" and "Custom Development" link lists (WordPress > Footer).
+     Loaded separately so the whole footer still shows if these two
+     fields are not in WordPress GraphQL yet. */
+  const [extraLinks, setExtraLinks] = useState({
+    cloud: "",
+    customDevelopment: "",
+  });
+
   useEffect(() => {
     let cancelled = false;
 
@@ -104,6 +109,7 @@ export default function Footer() {
                     services
                     aiLlm
                     industries
+                    company
                     leftLogo1
                     leftLogo2
                     leftLogo3
@@ -136,6 +142,41 @@ export default function Footer() {
         if (data && !cancelled) {
           setFooter(data);
         }
+
+        try {
+          const extraResponse = await fetch(WORDPRESS_GRAPHQL_URL, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              query: `
+                query FooterExtraLinks {
+                  codmFooters {
+                    nodes {
+                      cloud
+                      customDevelopment
+                    }
+                  }
+                }
+              `,
+            }),
+          });
+
+          if (extraResponse.ok) {
+            const extraResult = await extraResponse.json();
+            const extra = extraResult?.data?.codmFooters?.nodes?.[0];
+
+            if (!extraResult.errors && extra && !cancelled) {
+              setExtraLinks({
+                cloud: extra.cloud || "",
+                customDevelopment: extra.customDevelopment || "",
+              });
+            }
+          }
+        } catch {
+          /* optional lists: ignore */
+        }
       } catch (error) {
         console.error("Failed to load Footer:", error);
       }
@@ -157,82 +198,25 @@ export default function Footer() {
         : [...current, id]
     );
 
-  // 1. AI & LLM Overview
-  const aiLlm: FooterLink[] = [
-    {
-      label: "API Integration",
-      url: "/services/api-integration",
-    },
-    {
-      label: "Data Integration",
-      url: "/services/data-integration-migration",
-    },
-    {
-      label: "Building LLM",
-      url: "/services/building-llm",
-    },
-    {
-      label: "Data Migration",
-      url: "/services/data-integration-migration",
-    },
-  ];
+  /* All link lists come from WordPress > Footer.
+     One link per line:  Label|/url   (empty list = section is hidden) */
+  const aiLlm: MegaMenuLink[] = parseMegaMenuLinks(footer.aiLlm || "");
+  const cloud: MegaMenuLink[] = parseMegaMenuLinks(extraLinks.cloud);
+  const customDevelopment: MegaMenuLink[] = parseMegaMenuLinks(
+    extraLinks.customDevelopment
+  );
+  const services: MegaMenuLink[] = parseMegaMenuLinks(footer.services || "");
+  const company: MegaMenuLink[] = parseMegaMenuLinks(footer.company || "");
 
-  // 2. Cloud
-  const cloud: FooterLink[] = [
-    {
-      label: "Sales Cloud",
-      url: "/services/sales-cloud",
-    },
-    {
-      label: "Manufacturing Cloud",
-      url: "/services/manufacturing-cloud",
-    },
-    {
-      label: "Health & Insurance Cloud",
-      url: "/services/health-cloud",
-    },
-    {
-      label: "Energy & Utilities Cloud",
-      url: "/services/energy-utilities-cloud",
-    },
-    {
-      label: "NonProfit Cloud",
-      url: "/services/non-profit-cloud",
-    },
-    {
-      label: "Education Cloud",
-      url: "/services/education-cloud",
-    },
-  ];
-
-  // 3. Custom Development
-  const customDevelopment: FooterLink[] = [
-    {
-      label: "CRM Development",
-      url: "/services/salesforce-crm",
-    },
-  ];
-
-  // 4. Services
-  const services: FooterLink[] = [
-    {
-      label: "Deployment-support",
-      url: "/services/deployment-support",
-    },
-    {
-      label: "Technical-support",
-      url: "/services/technical-support",
-    },
-  ];
-
-  // 5. Company
-  const company: FooterLink[] = [
-    { label: "About", url: "/about" },
-    { label: "Case Studies", url: "/case-studies" },
-    { label: "Career", url: "/career" },
-    { label: "Contact", url: "/contact-us" },
-    { label: "Insights", url: "/insights" },
-  ];
+  const renderLinks = (links: MegaMenuLink[]) => (
+    <ul className="codm-footer-links">
+      {links.map((item, index) => (
+        <li key={`${item.label}-${index}`}>
+          <a href={item.url}>{item.label}</a>
+        </li>
+      ))}
+    </ul>
+  );
 
   const leftLogos = [
     footer.leftLogo1,
@@ -344,85 +328,67 @@ export default function Footer() {
         </div>
 
         {/* 1. AI & LLM OVERVIEW */}
-        <FooterAccordion
-          id="ai-llm"
-          title="AI & LLM Overview"
-          isOpen={openSections.includes("ai-llm")}
-          onToggle={() => toggleSection("ai-llm")}
-        >
-          <ul className="codm-footer-links">
-            {aiLlm.map((item, index) => (
-              <li key={`${item.label}-${index}`}>
-                <a href={item.url}>{item.label}</a>
-              </li>
-            ))}
-          </ul>
-        </FooterAccordion>
+        {aiLlm.length > 0 && (
+          <FooterAccordion
+            id="ai-llm"
+            title="AI & LLM Overview"
+            isOpen={openSections.includes("ai-llm")}
+            onToggle={() => toggleSection("ai-llm")}
+          >
+            {renderLinks(aiLlm)}
+          </FooterAccordion>
+        )}
 
         {/* 2. CLOUD */}
-        <FooterAccordion
-          id="cloud"
-          title="Cloud"
-          isOpen={openSections.includes("cloud")}
-          onToggle={() => toggleSection("cloud")}
-        >
-          <ul className="codm-footer-links">
-            {cloud.map((item, index) => (
-              <li key={`${item.label}-${index}`}>
-                <a href={item.url}>{item.label}</a>
-              </li>
-            ))}
-          </ul>
-        </FooterAccordion>
+        {cloud.length > 0 && (
+          <FooterAccordion
+            id="cloud"
+            title="Cloud"
+            isOpen={openSections.includes("cloud")}
+            onToggle={() => toggleSection("cloud")}
+          >
+            {renderLinks(cloud)}
+          </FooterAccordion>
+        )}
 
         {/* 3 + 5. CUSTOM DEVELOPMENT & COMPANY (stacked) */}
-        <div className="codm-footer-stack">
-          <FooterAccordion
-            id="custom-development"
-            title="Custom Development"
-            isOpen={openSections.includes("custom-development")}
-            onToggle={() => toggleSection("custom-development")}
-          >
-            <ul className="codm-footer-links">
-              {customDevelopment.map((item, index) => (
-                <li key={`${item.label}-${index}`}>
-                  <a href={item.url}>{item.label}</a>
-                </li>
-              ))}
-            </ul>
-          </FooterAccordion>
+        {(customDevelopment.length > 0 || company.length > 0) && (
+          <div className="codm-footer-stack">
+            {customDevelopment.length > 0 && (
+              <FooterAccordion
+                id="custom-development"
+                title="Custom Development"
+                isOpen={openSections.includes("custom-development")}
+                onToggle={() => toggleSection("custom-development")}
+              >
+                {renderLinks(customDevelopment)}
+              </FooterAccordion>
+            )}
 
-          <FooterAccordion
-            id="company"
-            title="Company"
-            isOpen={openSections.includes("company")}
-            onToggle={() => toggleSection("company")}
-          >
-            <ul className="codm-footer-links">
-              {company.map((item, index) => (
-                <li key={`${item.label}-${index}`}>
-                  <a href={item.url}>{item.label}</a>
-                </li>
-              ))}
-            </ul>
-          </FooterAccordion>
-        </div>
+            {company.length > 0 && (
+              <FooterAccordion
+                id="company"
+                title="Company"
+                isOpen={openSections.includes("company")}
+                onToggle={() => toggleSection("company")}
+              >
+                {renderLinks(company)}
+              </FooterAccordion>
+            )}
+          </div>
+        )}
 
         {/* 4. SERVICES */}
-        <FooterAccordion
-          id="services"
-          title="Services"
-          isOpen={openSections.includes("services")}
-          onToggle={() => toggleSection("services")}
-        >
-          <ul className="codm-footer-links">
-            {services.map((item, index) => (
-              <li key={`${item.label}-${index}`}>
-                <a href={item.url}>{item.label}</a>
-              </li>
-            ))}
-          </ul>
-        </FooterAccordion>
+        {services.length > 0 && (
+          <FooterAccordion
+            id="services"
+            title="Services"
+            isOpen={openSections.includes("services")}
+            onToggle={() => toggleSection("services")}
+          >
+            {renderLinks(services)}
+          </FooterAccordion>
+        )}
 
       </div>
 
