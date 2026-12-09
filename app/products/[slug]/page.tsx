@@ -215,7 +215,9 @@ export default async function ProductDetailPage({
       />
 
       {/* WordPress-managed section */}
-      <BuiltForEveryIndustry />
+<BuiltForEveryIndustry
+  enabled={shared?.showIndustries === true}
+/>
 
       {/* Latest Blogs */}
       {shared?.showBlogs && (
