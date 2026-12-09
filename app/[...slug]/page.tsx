@@ -1353,9 +1353,11 @@ const showCTA =
         WHAT WE BUILD
         ================================================= */}
 
-   <div className="relative z-10">
+ {/*  
+ <div className="relative z-10">
   <WhatWeBuild />
 </div>
+*/}
 
     {/* =================================================
         OUR PURPOSE
@@ -1422,9 +1424,15 @@ const showCTA =
       <ProductsOverview />
     </div>
 
-    <div className="relative z-10">
-      <SalesforceProducts />
-    </div>
+ <div className="relative z-10">
+  <WhatWeBuild />
+</div>
+    
+    {/*
+<div className="relative z-10">
+  <SalesforceProducts />
+</div>
+*/}
 
 <div className="relative z-10">
   <AiIntelligenceOverview />
