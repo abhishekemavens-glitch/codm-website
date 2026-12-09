@@ -50,6 +50,7 @@ import IndustryExpertise from "@/components/IndustryExpertise";
 import IndustryCards from "@/components/IndustryCards";
 import HowWeWork from "@/components/HowWeWork";
 import PartnerAtAGlance from "@/components/PartnerAtAGlance";
+import PartnerBenefitsSection from "@/components/PartnerBenefitsSection";
 
 /* =========================================================
    PAGE CONFIGURATION
@@ -1362,6 +1363,10 @@ const showCTA =
 
     <div className="relative z-10">
  <PartnerAtAGlance />
+</div>
+
+     <div className="relative z-10">
+ <PartnerBenefitsSection />
 </div>
     
 
