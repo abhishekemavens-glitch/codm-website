@@ -48,7 +48,7 @@ const ICONS: Record<string, string> = {
   shield: "◈",
 };
 
-/** One link per line:  Label|/url  (no label-to-URL overrides, unlike Services). */
+/** One link per line:  Label|/url  (also accepts "Label/url" with no pipe). */
 export function parseProductLinks(value: string = ""): MenuLink[] {
   return value
     .split("\n")
@@ -58,6 +58,13 @@ export function parseProductLinks(value: string = ""): MenuLink[] {
       const pipe = line.indexOf("|");
 
       if (pipe === -1) {
+        /* "Zero Click/products/zero-click" (pipe missing) */
+        const slashMatch = line.match(/^(.*?)\s*(\/\S+)$/);
+
+        if (slashMatch && slashMatch[1].trim()) {
+          return { label: slashMatch[1].trim(), url: slashMatch[2] };
+        }
+
         return { label: line, url: "#" };
       }
 
@@ -92,7 +99,7 @@ export default function ProductsMegaMenu({
   onMouseLeave?: () => void;
 }) {
   const columns = (data.columns ?? []).filter(
-    (col) => col.title || col.links.trim()
+    (col) => col.title || (col.links || "").trim()
   );
 
   if (!data.enabled || columns.length === 0) return null;
@@ -165,16 +172,16 @@ export default function ProductsMegaMenu({
                 <div className="codm-megamenu-links-split">
                   {halves.map((items, i) => (
                     <ul key={i} className="codm-megamenu-links">
-                      {items.map((link) => (
-                        <LinkItem key={link.label} link={link} />
+                      {items.map((link, linkIndex) => (
+                        <LinkItem key={`${link.label}-${linkIndex}`} link={link} />
                       ))}
                     </ul>
                   ))}
                 </div>
               ) : (
                 <ul className="codm-megamenu-links">
-                  {links.map((link) => (
-                    <LinkItem key={link.label} link={link} />
+                  {links.map((link, linkIndex) => (
+                    <LinkItem key={`${link.label}-${linkIndex}`} link={link} />
                   ))}
                 </ul>
               )}
