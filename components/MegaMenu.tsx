@@ -1,5 +1,7 @@
 "use client";
 
+import { Fragment } from "react";
+
 export type MegaMenuColumn = {
   icon: string;
   title: string;
@@ -66,6 +68,10 @@ const URLS: Record<string, string> = {
   "Technical Support": `${BASE_URL}/services/technical-support`,
   "Deployment Support": `${BASE_URL}/services/deployment-support`,
 };
+
+/* LEGACY: PRODUCT_LINKS, MENU_COLUMNS and MobileMegaMenu below are no longer
+   used by Header.tsx (the menus now come from WordPress). Delete them once
+   you have confirmed that no other file imports them. */
 
 /**
  * Products shown in the Products menu (desktop dropdown + mobile accordion).
@@ -149,7 +155,12 @@ const ICONS: Record<string, string> = {
   support: "◎",
 };
 
-export function parseMegaMenuLinks(value: string = "") {
+/* One line from the WordPress "Links" box. Accepted formats:
+     Label|/url        (recommended)
+     Label/url         (no pipe, URL starts with a slash and has no spaces)
+     Label             (no URL: looked up in URLS above, otherwise "#")
+   A URL typed in WordPress always wins over the built-in table. */
+export function parseMegaMenuLinks(value: string = ""): MegaMenuLink[] {
   return value
     .split("\n")
     .map((line) => line.trim())
@@ -157,15 +168,81 @@ export function parseMegaMenuLinks(value: string = "") {
     .map((line) => {
       const pipeIndex = line.indexOf("|");
 
-      if (pipeIndex === -1) {
-        return { label: line, url: URLS[line] || "#" };
+      if (pipeIndex !== -1) {
+        const label = line.substring(0, pipeIndex).trim();
+        const suppliedUrl = line.substring(pipeIndex + 1).trim();
+
+        return { label, url: suppliedUrl || URLS[label] || "#" };
       }
 
-      const label = line.substring(0, pipeIndex).trim();
-      const suppliedUrl = line.substring(pipeIndex + 1).trim();
+      /* "Sales Cloud/services/sales-cloud" (pipe missing) */
+      const slashMatch = line.match(/^(.*?)\s*(\/\S+)$/);
 
-      return { label, url: URLS[label] || suppliedUrl || "#" };
+      if (slashMatch && slashMatch[1].trim()) {
+        return { label: slashMatch[1].trim(), url: slashMatch[2] };
+      }
+
+      return { label: line, url: URLS[line] || "#" };
     });
+}
+
+export type ResolvedColumn = {
+  icon: string;
+  title: string;
+  description: string;
+  split: boolean;
+  links: MegaMenuLink[];
+};
+
+/* Turns the raw WordPress columns into render-ready columns.
+   Empty columns are dropped; long link lists are shown in two halves. */
+export function buildServiceColumns(
+  columns: MegaMenuColumn[] = []
+): ResolvedColumn[] {
+  return columns
+    .map((col) => ({
+      icon: col.icon || "",
+      title: (col.title || "").trim(),
+      description: (col.description || "").trim(),
+      links: parseMegaMenuLinks(col.links || ""),
+    }))
+    .filter((col) => col.title || col.links.length > 0)
+    .map((col) => ({ ...col, split: col.links.length > 6 }));
+}
+
+/* "Government Commercial Agency Supplier": last word is highlighted */
+export function BannerLabel({ text }: { text: string }) {
+  const trimmed = (text || "").trim();
+  const lastSpace = trimmed.lastIndexOf(" ");
+
+  if (lastSpace === -1) return <>{trimmed}</>;
+
+  return (
+    <>
+      {trimmed.slice(0, lastSpace)} <em>{trimmed.slice(lastSpace + 1)}</em>
+    </>
+  );
+}
+
+/* "G-Cloud 15 • Lot 3: Cloud Support": bullet keeps its own styling */
+export function BannerTitle({ text }: { text: string }) {
+  const parts = (text || "").split("\u2022");
+
+  return (
+    <>
+      {parts.map((part, i) => (
+        <Fragment key={i}>
+          {i > 0 && (
+            <>
+              {" "}
+              <i aria-hidden="true">{"\u2022"}</i>{" "}
+            </>
+          )}
+          {part.trim()}
+        </Fragment>
+      ))}
+    </>
+  );
 }
 
 function LinkItem({ link }: { link: MegaMenuLink }) {
@@ -183,18 +260,32 @@ function LinkItem({ link }: { link: MegaMenuLink }) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Desktop mega menu (unchanged)                                       */
+/* Desktop mega menu: columns + banner come from WordPress             */
+/* (Header > Services Mega Menu)                                       */
 /* ------------------------------------------------------------------ */
 export default function MegaMenu({
   data,
+  servicesHref = "/services",
   onMouseEnter,
   onMouseLeave,
 }: {
   data: MegaMenuData;
+  servicesHref?: string;
   onMouseEnter?: () => void;
   onMouseLeave?: () => void;
 }) {
   if (!data.enabled) return null;
+
+  const columns = buildServiceColumns(data.columns);
+
+  if (columns.length === 0) return null;
+
+  const hasBanner = Boolean(
+    data.bannerLabel ||
+      data.bannerTitle ||
+      data.bannerDescription ||
+      data.bannerButtonText
+  );
 
   return (
     <div
@@ -203,7 +294,7 @@ export default function MegaMenu({
       onMouseLeave={onMouseLeave}
     >
       <div className="codm-megamenu-columns">
-        {MENU_COLUMNS.map((col) => {
+        {columns.map((col, colIndex) => {
           const halves = col.split
             ? [
                 col.links.slice(0, Math.ceil(col.links.length / 2)),
@@ -213,14 +304,14 @@ export default function MegaMenu({
 
           return (
             <div
-              key={col.title}
+              key={`${col.title}-${colIndex}`}
               className={`codm-megamenu-column ${
                 col.split ? "codm-megamenu-column-salesforce" : ""
               }`}
             >
               <div className="codm-megamenu-column-header">
                 <span className="codm-megamenu-icon">
-                  {ICONS[col.icon] || "•"}
+                  {ICONS[col.icon] || "\u2022"}
                 </span>
 
                 <div className="codm-megamenu-column-heading">
@@ -238,16 +329,16 @@ export default function MegaMenu({
                 <div className="codm-megamenu-links-split">
                   {halves.map((half, i) => (
                     <ul key={i} className="codm-megamenu-links">
-                      {half.map((link) => (
-                        <LinkItem key={link.label} link={link} />
+                      {half.map((link, linkIndex) => (
+                        <LinkItem key={`${link.label}-${linkIndex}`} link={link} />
                       ))}
                     </ul>
                   ))}
                 </div>
               ) : (
                 <ul className="codm-megamenu-links">
-                  {col.links.map((link) => (
-                    <LinkItem key={link.label} link={link} />
+                  {col.links.map((link, linkIndex) => (
+                    <LinkItem key={`${link.label}-${linkIndex}`} link={link} />
                   ))}
                 </ul>
               )}
@@ -256,41 +347,45 @@ export default function MegaMenu({
         })}
       </div>
 
-      {/* G-Cloud banner: one bordered box, three sections */}
-      <div className="codm-megamenu-banner">
-        <div className="codm-megamenu-banner-label">
-          Government Commercial Agency <em>Supplier</em>
+      {/* Bottom banner: one bordered box, three sections (all from WordPress) */}
+      {hasBanner && (
+        <div className="codm-megamenu-banner">
+          <div className="codm-megamenu-banner-label">
+            <BannerLabel text={data.bannerLabel} />
+          </div>
+
+          <div className="codm-megamenu-banner-content">
+            {data.bannerTitle && (
+              <span className="codm-megamenu-banner-title">
+                <BannerTitle text={data.bannerTitle} />
+              </span>
+            )}
+
+            {data.bannerDescription && (
+              <span className="codm-megamenu-banner-description">
+                {data.bannerDescription}
+              </span>
+            )}
+          </div>
+
+          <div className="codm-megamenu-banner-actions">
+            {data.bannerButtonText && (
+              <a
+                href={data.bannerButtonUrl || "#"}
+                className="codm-megamenu-banner-button"
+              >
+                <span>{data.bannerButtonText}</span>
+                <span aria-hidden="true">{"\u2192"}</span>
+              </a>
+            )}
+
+            <a href={servicesHref} className="codm-megamenu-all-services">
+              <span>View all services</span>
+              <span aria-hidden="true">{"\u2192"}</span>
+            </a>
+          </div>
         </div>
-
-        <div className="codm-megamenu-banner-content">
-          <span className="codm-megamenu-banner-title">
-            G-Cloud 15 <i aria-hidden="true">•</i> Lot 3: Cloud Support
-          </span>
-
-          <span className="codm-megamenu-banner-description">
-            Salesforce, AI, integration, data and cloud application services
-            for the public sector
-          </span>
-        </div>
-
-        <div className="codm-megamenu-banner-actions">
-          <a
-            href={`${BASE_URL}/services/technical-support`}
-            className="codm-megamenu-banner-button"
-          >
-            <span>Explore G-Cloud 15</span>
-            <span aria-hidden="true">→</span>
-          </a>
-
-          <a
-            href={`${BASE_URL}/services/salesforce-crm`}
-            className="codm-megamenu-all-services"
-          >
-            <span>View all services</span>
-            <span aria-hidden="true">→</span>
-          </a>
-        </div>
-      </div>
+      )}
     </div>
   );
 }
