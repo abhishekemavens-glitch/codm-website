@@ -5,8 +5,10 @@ export type AboutHeroData = {
   description?: string | null;
   primaryLabel?: string | null;
   primaryUrl?: string | null;
+  primaryNewTab?: boolean | null;
   secondaryLabel?: string | null;
   secondaryUrl?: string | null;
+  secondaryNewTab?: boolean | null;
 };
 
 type AboutHeroProps = {
@@ -92,8 +94,8 @@ export default function AboutHero({
               {showPrimary && (
                 <Link
                   href={hero!.primaryUrl!}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  target={hero?.primaryNewTab ? "_blank" : undefined}
+                  rel={hero?.primaryNewTab ? "noopener noreferrer" : undefined}
                   className="inline-flex h-[54px] items-center justify-center rounded-full bg-[linear-gradient(90deg,#8b5cf6_0%,#6d4ff0_100%)] px-8 text-[17px] font-medium text-white shadow-[0_10px_30px_-10px_rgba(109,79,240,0.7)] transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6d4ff0]"
                 >
                   {hero!.primaryLabel}
@@ -103,6 +105,8 @@ export default function AboutHero({
               {showSecondary && (
                 <Link
                   href={hero!.secondaryUrl!}
+                  target={hero?.secondaryNewTab ? "_blank" : undefined}
+                  rel={hero?.secondaryNewTab ? "noopener noreferrer" : undefined}
                   className="codm-hero-secondary-btn inline-flex h-[54px] items-center justify-center rounded-full px-7 text-[17px] font-medium backdrop-blur transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6d4ff0]"
                 >
                   {hero!.secondaryLabel}
