@@ -63,7 +63,11 @@ const QUERY = `
   }
 `;
 
-export default function BuiltForEveryIndustry() {
+type Props = {
+  enabled?: boolean;
+};
+
+export default function BuiltForEveryIndustry({ enabled }: Props) {
   const [section, setSection] = useState<SectionData | null>(null);
   const [cards, setCards] = useState<IndustryCard[]>([]);
 
@@ -103,9 +107,14 @@ export default function BuiltForEveryIndustry() {
     };
   }, []);
 
-  if (!section || !section.enabled || cards.length === 0) {
-    return null;
-  }
+  if (
+  enabled === false ||
+  !section ||
+  !section.enabled ||
+  cards.length === 0
+) {
+  return null;
+}
 
   return (
     <section className="bie-section">
