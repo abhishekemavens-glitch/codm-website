@@ -1365,7 +1365,9 @@ const showCTA =
  <PartnerAtAGlance />
 </div>
 
-  
+  <div className="relative z-10">
+ <PartnerBenefitsSection />
+</div>
 
     {/* =================================================
         OUR PURPOSE
