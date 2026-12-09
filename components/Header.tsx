@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname } from "next/navigation"; 
 import ThemeToggle from "./ThemeToggle";
 import MegaMenu, {
   BannerLabel,
