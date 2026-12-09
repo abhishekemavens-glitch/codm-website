@@ -23,6 +23,10 @@ type HeroData = {
   button2Text: string;
   button2Url: string;
 
+  // Optional for backward compatibility until the WordPress fields are deployed.
+  button1NewTab?: boolean;
+  button2NewTab?: boolean;
+
   heroLogos?: { light?: string | null; dark?: string | null }[] | null;
 
   videoId?: string;
@@ -143,6 +147,8 @@ export default function Hero() {
                     button1Url
                     button2Text
                     button2Url
+                    button1NewTab
+                    button2NewTab
                     heroLogos {
                       light
                       dark
@@ -470,8 +476,8 @@ export default function Hero() {
                 <a
                   ref={primaryButtonRef as Ref<HTMLAnchorElement>}
                   href={hero.button1Url || "/contact"}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  target={hero.button1NewTab ? "_blank" : "_self"}
+                  rel={hero.button1NewTab ? "noopener noreferrer" : undefined}
                   className="
                     codm-hero-primary-button
                     codm-magnetic
@@ -505,6 +511,8 @@ export default function Hero() {
                 <a
                   ref={secondaryButtonRef as Ref<HTMLAnchorElement>}
                   href={hero.button2Url || "/services"}
+                  target={hero.button2NewTab ? "_blank" : "_self"}
+                  rel={hero.button2NewTab ? "noopener noreferrer" : undefined}
                   className="
                     codm-hero-secondary-button
                     codm-magnetic
