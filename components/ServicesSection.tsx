@@ -5,17 +5,19 @@ import SectionHeading from "@/components/SectionHeading";
 import { Reveal } from "@/components/Reveal";
 import AnimateOnScroll from "@/components/AnimateOnScroll"; 
 
-/* Optional heading text from WordPress > Homepage Manager.
-   When a field is empty (or the prop is not passed, e.g. on other pages),
-   the section keeps its own built-in text. */
+/* Heading text + optional button from WordPress:
+   Partner Benefits > Section Heading.
+   When a field is empty the section keeps its own built-in text. */
 type SectionHeadingOverride = {
   eyebrow?: string;
   title?: string;
   highlight?: string;
   description?: string;
+  ctaText?: string;
+  ctaUrl?: string;
 };
 
-type Service = {
+type PartnerBenefit = {
   id: string;
   databaseId: number;
   title: string;
@@ -32,11 +34,11 @@ type Service = {
 const WORDPRESS_GRAPHQL_URL = "/api/wordpress";
 
 /* =========================================================
-   FALLBACK SERVICE ICONS
+   FALLBACK BENEFIT ICONS
    Used when no Featured Image exists in WordPress.
 ========================================================= */
 
-function ServiceIcon({ type }: { type: string }) {
+function BenefitIcon({ type }: { type: string }) {
   const common =
     "h-[24px] w-[24px] text-[var(--accent)] transition-colors duration-300 group-hover:text-white";
 
@@ -126,6 +128,59 @@ function ServiceIcon({ type }: { type: string }) {
     );
   }
 
+  if (type === "users") {
+    return (
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        className={common}
+      >
+        <circle cx="9" cy="8" r="3" />
+        <path d="M3 19c0-3 2.7-5 6-5s6 2 6 5" strokeLinecap="round" />
+        <circle cx="17" cy="9" r="2.5" />
+        <path d="M16 14c3 0 5 1.7 5 4" strokeLinecap="round" />
+      </svg>
+    );
+  }
+
+  if (type === "growth") {
+    return (
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        className={common}
+      >
+        <path
+          d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    );
+  }
+
+  if (type === "shield") {
+    return (
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        className={common}
+      >
+        <path
+          d="M12 3l7 3v5c0 5-3.3 8.3-7 10-3.7-1.7-7-5-7-10V6l7-3Z"
+          strokeLinejoin="round"
+        />
+        <path d="m9 12 2 2 4-4" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+
   return (
     <svg
       viewBox="0 0 24 24"
@@ -141,22 +196,18 @@ function ServiceIcon({ type }: { type: string }) {
 }
 
 /* =========================================================
-   SERVICES SECTION
-   Antigravity background animation removed.
+   PARTNER BENEFITS SECTION
+   Same layout as the Services section, for the Partner page.
+   Cards: WordPress > Partner Benefits.
+   Heading: WordPress > Partner Benefits > Section Heading.
 ========================================================= */
 
-export default function ServicesSection({
-  // kept so existing <ServicesSection heading={...} /> calls still compile;
-  // the heading now comes only from WordPress > Services > Section Heading
-  heading: _ignoredHeading,
-}: {
-  heading?: SectionHeadingOverride;
-}) {
-  const [services, setServices] = useState<Service[]>([]);
+export default function PartnerBenefitsSection() {
+  const [benefits, setBenefits] = useState<PartnerBenefit[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  /* Heading from WordPress: Services > Section Heading.
+  /* Heading from WordPress: Partner Benefits > Section Heading.
      Empty fields keep the built-in text. */
   const [wpHeading, setWpHeading] = useState<SectionHeadingOverride>({});
 
@@ -170,12 +221,14 @@ export default function ServicesSection({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             query: `
-              query ServicesHeading {
-                codmServicesHeading {
+              query PartnerBenefitsHeading {
+                codmPartnerBenefitsHeading {
                   eyebrow
                   title
                   highlight
                   description
+                  ctaText
+                  ctaUrl
                 }
               }
             `,
@@ -183,7 +236,7 @@ export default function ServicesSection({
         });
 
         const result = await response.json();
-        const data = result?.data?.codmServicesHeading;
+        const data = result?.data?.codmPartnerBenefitsHeading;
 
         if (data && !cancelled) {
           setWpHeading({
@@ -191,6 +244,8 @@ export default function ServicesSection({
             title: data.title || undefined,
             highlight: data.highlight || undefined,
             description: data.description || undefined,
+            ctaText: data.ctaText || undefined,
+            ctaUrl: data.ctaUrl || undefined,
           });
         }
       } catch {
@@ -249,7 +304,7 @@ export default function ServicesSection({
       track.removeEventListener("scroll", updateSlider);
       ro.disconnect();
     };
-  }, [services.length, updateSlider]);
+  }, [benefits.length, updateSlider]);
 
   const goToSlide = (index: number) => {
     const track = trackRef.current;
@@ -262,16 +317,16 @@ export default function ServicesSection({
   };
 
   const stepSlide = (dir: 1 | -1) => {
-    const next = Math.min(services.length - 1, Math.max(0, activeSlide + dir));
+    const next = Math.min(benefits.length - 1, Math.max(0, activeSlide + dir));
     goToSlide(next);
   };
 
   /* =======================================================
-     LOAD SERVICES FROM WORDPRESS
+     LOAD PARTNER BENEFITS FROM WORDPRESS
   ======================================================= */
 
   useEffect(() => {
-    async function loadServices() {
+    async function loadBenefits() {
       try {
         setLoading(true);
         setError("");
@@ -283,8 +338,8 @@ export default function ServicesSection({
           },
           body: JSON.stringify({
             query: `
-              query GetServices {
-                services(
+              query GetPartnerBenefits {
+                partnerBenefits(
                   first: 20
                   where: {
   orderby: {
@@ -321,27 +376,39 @@ export default function ServicesSection({
         const result = await response.json();
 
         if (result.errors) {
-          console.error("Services GraphQL Error:", result.errors);
-          throw new Error("Could not load Services.");
+          console.error("PartnerBenefits GraphQL Error:", result.errors);
+          throw new Error("Could not load partner benefits.");
         }
 
-        const nodes: Service[] =
-          result?.data?.services?.nodes ?? [];
+        const nodes: PartnerBenefit[] =
+          result?.data?.partnerBenefits?.nodes ?? [];
 
-        setServices(nodes);
+        setBenefits(nodes);
       } catch (err) {
-        console.error("Failed to load Services:", err);
-        setError("Unable to load Services.");
+        console.error("Failed to load PartnerBenefits:", err);
+        setError("Unable to load partner benefits.");
       } finally {
         setLoading(false);
       }
     }
 
-    loadServices();
+    loadBenefits();
   }, []);
+
+  /* Desktop: same card width as the 3-column Services grid, but with
+     fewer than 3 cards the group is centred instead of sitting on the left. */
+  const desktopLayout =
+    benefits.length >= 3
+      ? "lg:grid-cols-3"
+      : benefits.length === 2
+        ? "lg:grid-cols-2 lg:max-w-[669px] lg:mx-auto"
+        : "lg:grid-cols-1 lg:max-w-[327px] lg:mx-auto";
 
   return (
     <section
+      /* Same id as ServicesSection so the site's #services styles (font size,
+         icon size, hover and dark backgrounds) apply here too. Use only one
+         of these two sections per page, ids must be unique. */
       id="services"
       className="
         relative
@@ -354,21 +421,23 @@ export default function ServicesSection({
         md:py-[86px]
       "
     >
+      {/* keeps old #partner-benefits links working */}
+      <span id="partner-benefits" aria-hidden="true" />
       <div className="relative z-10 mx-auto max-w-[1060px] px-6">
         {/* SECTION HEADING */}
         <Reveal distance={20}>
           <SectionHeading
-            eyebrow={wpHeading.eyebrow || "What We Do"}
+            eyebrow={wpHeading.eyebrow || "Why Partner With Us"}
             title={
               wpHeading.title ||
-              "Engineering the systems that run"
+              "Built for partners who want to"
             }
             gradientText={
-              wpHeading.highlight || "modern enterprises."
+              wpHeading.highlight || "grow with confidence."
             }
             description={
               wpHeading.description ||
-              "We combine Salesforce depth with product-grade engineering, so transformation lands as working software not slideware."
+              "Work with a team that delivers Salesforce, AI and custom software, so your clients get working results."
             }
           />
         </Reveal>
@@ -377,7 +446,7 @@ export default function ServicesSection({
         {loading && (
           <div className="flex min-h-[300px] items-center justify-center">
             <p className="text-sm text-[var(--muted)]">
-              Loading services...
+              Loading...
             </p>
           </div>
         )}
@@ -390,20 +459,20 @@ export default function ServicesSection({
         )}
 
         {/* EMPTY */}
-        {!loading && !error && services.length === 0 && (
+        {!loading && !error && benefits.length === 0 && (
           <div className="flex min-h-[300px] items-center justify-center">
             <p className="text-sm text-[var(--muted)]">
-              No services have been published in WordPress.
+              No partner benefits have been published yet.
             </p>
           </div>
         )}
 
         {/* SERVICES */}
-        {!loading && !error && services.length > 0 && (
+        {!loading && !error && benefits.length > 0 && (
           <>
           <div
             ref={trackRef}
-            className="
+            className={`
               codm-svc-track
               mt-9
               flex
@@ -416,15 +485,15 @@ export default function ServicesSection({
               scroll-smooth
               pb-2
               lg:grid
-              lg:grid-cols-3
               lg:snap-none
               lg:overflow-visible
               lg:pb-0
-            "
+              ${desktopLayout}
+            `}
           >
-            {services.map((service, index) => (
+            {benefits.map((benefit, index) => (
               <div
-                key={service.id}
+                key={benefit.id}
                 ref={(el) => {
                   slideRefs.current[index] = el;
                 }}
@@ -475,17 +544,17 @@ export default function ServicesSection({
                       group-hover:scale-105
                     "
                   >
-                    {service.featuredImage?.node?.sourceUrl ? (
+                    {benefit.featuredImage?.node?.sourceUrl ? (
                       <img
-                        src={service.featuredImage.node.sourceUrl}
+                        src={benefit.featuredImage.node.sourceUrl}
                         alt={
-                          service.featuredImage.node.altText ||
-                          service.title
+                          benefit.featuredImage.node.altText ||
+                          benefit.title
                         }
                         className="h-[28px] w-[28px] object-contain"
                       />
                     ) : (
-                      <ServiceIcon type={service.icon} />
+                      <BenefitIcon type={benefit.icon} />
                     )}
                   </div>
 
@@ -501,7 +570,7 @@ export default function ServicesSection({
                       group-hover:text-white
                     "
                   >
-                    {service.title}
+                    {benefit.title}
                   </h3>
 
                   {/* DESCRIPTION */}
@@ -517,7 +586,7 @@ export default function ServicesSection({
                       group-hover:text-white/70
                     "
                     dangerouslySetInnerHTML={{
-                      __html: service.content,
+                      __html: benefit.content,
                     }}
                   />
                 </article>
@@ -539,11 +608,11 @@ export default function ServicesSection({
             </button>
 
             <div className="flex items-center gap-2">
-              {services.map((service, i) => (
+              {benefits.map((benefit, i) => (
                 <button
-                  key={service.id}
+                  key={benefit.id}
                   type="button"
-                  aria-label={`Go to service ${i + 1}`}
+                  aria-label={`Go to benefit ${i + 1}`}
                   aria-current={i === activeSlide}
                   onClick={() => goToSlide(i)}
                   className={
@@ -569,50 +638,52 @@ export default function ServicesSection({
           </>
         )}
 
-        {/* CTA */}
-        <div className="mt-7 flex justify-center">
-          <a
-            href="/contact-us"
-            className="
-              inline-flex
-              items-center
-              gap-2
-              rounded-full
-              border
-              border-[var(--border)]
-              bg-[var(--surface)]
-              px-5
-              py-[9px]
-              text-[14px]
-              font-medium
-              text-[var(--foreground)]
-              shadow-sm
-              transition-all
-              duration-300
-              hover:border-[var(--accent)]/40
-              hover:bg-[var(--accent)]/[0.06]
-            "
-          >
-            Discuss your roadmap
+        {/* CTA (optional: Partner Benefits > Section Heading) */}
+        {wpHeading.ctaText && wpHeading.ctaUrl && (
+          <div className="mt-7 flex justify-center">
+            <a
+              href={wpHeading.ctaUrl}
+              className="
+                inline-flex
+                items-center
+                gap-2
+                rounded-full
+                border
+                border-[var(--border)]
+                bg-[var(--surface)]
+                px-5
+                py-[9px]
+                text-[14px]
+                font-medium
+                text-[var(--foreground)]
+                shadow-sm
+                transition-all
+                duration-300
+                hover:border-[var(--accent)]/40
+                hover:bg-[var(--accent)]/[0.06]
+              "
+            >
+              {wpHeading.ctaText}
 
-            <span className="codm-cta-arrow" aria-hidden="true">
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 14 14"
-                fill="none"
-              >
-                <path
-                  d="M3.5 10.5L10.5 3.5M4.5 3.5h6v6"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </span>
-          </a>
-        </div>
+              <span className="codm-cta-arrow" aria-hidden="true">
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 14 14"
+                  fill="none"
+                >
+                  <path
+                    d="M3.5 10.5L10.5 3.5M4.5 3.5h6v6"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </span>
+            </a>
+          </div>
+        )}
       </div>
       <style>{`
         .codm-svc-track {
