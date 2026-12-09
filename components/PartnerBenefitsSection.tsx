@@ -401,8 +401,8 @@ export default function PartnerBenefitsSection() {
     benefits.length >= 3
       ? "lg:grid-cols-3"
       : benefits.length === 2
-        ? "lg:grid-cols-2 lg:max-w-[821px] lg:mx-auto"
-        : "lg:grid-cols-1 lg:max-w-[402px] lg:mx-auto";
+        ? "lg:grid-cols-2 lg:max-w-[669px] lg:mx-auto"
+        : "lg:grid-cols-1 lg:max-w-[327px] lg:mx-auto";
 
   return (
     <section
@@ -418,7 +418,7 @@ export default function PartnerBenefitsSection() {
         md:py-[86px]
       "
     >
-      <div className="codm-pb-container relative z-10 mx-auto max-w-[1060px] px-6">
+      <div className="relative z-10 mx-auto max-w-[1060px] px-6">
         {/* SECTION HEADING */}
         <Reveal distance={20}>
           <SectionHeading
@@ -468,7 +468,7 @@ export default function PartnerBenefitsSection() {
           <div
             ref={trackRef}
             className={`
-              codm-pb-track
+              codm-svc-track
               mt-9
               flex
               w-full
@@ -502,7 +502,6 @@ export default function PartnerBenefitsSection() {
               >
                 <article
                   className="
-                    codm-pb-card
                     group
                     h-full
                     min-h-[166px]
@@ -529,7 +528,6 @@ export default function PartnerBenefitsSection() {
                   {/* FEATURED IMAGE / ICON */}
                   <div
                     className="
-                      codm-pb-icon
                       mb-[18px]
                       flex
                       h-[28px]
@@ -558,7 +556,6 @@ export default function PartnerBenefitsSection() {
                   {/* TITLE */}
                   <h3
                     className="
-                      codm-pb-title
                       text-[14px]
                       font-semibold
                       tracking-[-0.02em]
@@ -574,7 +571,6 @@ export default function PartnerBenefitsSection() {
                   {/* DESCRIPTION */}
                   <div
                     className="
-                      codm-pb-desc
                       mt-[7px]
                       max-w-[285px]
                       text-[11px]
@@ -601,7 +597,7 @@ export default function PartnerBenefitsSection() {
               aria-label="Previous"
               onClick={() => stepSlide(-1)}
               disabled={!canPrev}
-              className="codm-pb-arrow"
+              className="codm-svc-arrow"
             >
               {"\u2190"}
             </button>
@@ -629,7 +625,7 @@ export default function PartnerBenefitsSection() {
               aria-label="Next"
               onClick={() => stepSlide(1)}
               disabled={!canNext}
-              className="codm-pb-arrow"
+              className="codm-svc-arrow"
             >
               {"\u2192"}
             </button>
@@ -685,60 +681,15 @@ export default function PartnerBenefitsSection() {
         )}
       </div>
       <style>{`
-        /* Card size + type scale: matches the Services section on the live
-           site (wider container, bigger text, rounder cards). */
-        #partner-benefits .codm-pb-container {
-          max-width: 1286px;
-        }
-        #partner-benefits .codm-pb-card {
-          border-radius: 28px;
-          padding: 34px 34px 36px;
-          min-height: 0;
-        }
-        #partner-benefits .codm-pb-icon {
-          width: 32px;
-          height: 32px;
-          margin-bottom: 24px;
-        }
-        #partner-benefits .codm-pb-icon svg,
-        #partner-benefits .codm-pb-icon img {
-          width: 30px;
-          height: 30px;
-        }
-        #partner-benefits .codm-pb-title {
-          font-size: 20px;
-          font-weight: 400;
-          line-height: 1.3;
-          letter-spacing: -0.01em;
-        }
-        #partner-benefits .codm-pb-desc {
-          max-width: none;
-          margin-top: 10px;
-          font-size: 16px;
-          line-height: 1.4;
-        }
-        @media (max-width: 1023px) {
-          #partner-benefits .codm-pb-card {
-            border-radius: 22px;
-            padding: 26px 26px 28px;
-          }
-          #partner-benefits .codm-pb-title {
-            font-size: 18px;
-          }
-          #partner-benefits .codm-pb-desc {
-            font-size: 15px;
-          }
-        }
-
-        .codm-pb-track {
+        .codm-svc-track {
           scrollbar-width: none;
           -ms-overflow-style: none;
           -webkit-overflow-scrolling: touch;
         }
-        .codm-pb-track::-webkit-scrollbar {
+        .codm-svc-track::-webkit-scrollbar {
           display: none;
         }
-        .codm-pb-arrow {
+        .codm-svc-arrow {
           width: 36px;
           height: 36px;
           display: inline-flex;
@@ -752,11 +703,11 @@ export default function PartnerBenefitsSection() {
           cursor: pointer;
           transition: opacity 250ms ease, border-color 250ms ease, color 250ms ease;
         }
-        .codm-pb-arrow:hover:not(:disabled) {
+        .codm-svc-arrow:hover:not(:disabled) {
           border-color: var(--accent);
           color: var(--accent);
         }
-        .codm-pb-arrow:disabled {
+        .codm-svc-arrow:disabled {
           opacity: 0.35;
           cursor: default;
         }
