@@ -49,6 +49,7 @@ import CaseStudyDetail from "@/components/CaseStudyDetail";
 import IndustryExpertise from "@/components/IndustryExpertise";
 import IndustryCards from "@/components/IndustryCards";
 import HowWeWork from "@/components/HowWeWork";
+import PartnerAtAGlance from "@/components/PartnerAtAGlance";
 
 /* =========================================================
    PAGE CONFIGURATION
@@ -1358,6 +1359,11 @@ const showCTA =
   <WhatWeBuild />
 </div>
 */}
+
+    <div className="relative z-10">
+ <PartnerAtAGlance />
+</div>
+    
 
     {/* =================================================
         OUR PURPOSE
