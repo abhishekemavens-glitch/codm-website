@@ -3,7 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import ThemeToggle from "./ThemeToggle";
-import MegaMenu, { MENU_COLUMNS, BASE_URL } from "./MegaMenu";
+import MegaMenu, {
+  BannerLabel,
+  BannerTitle,
+  buildServiceColumns,
+  type MegaMenuData,
+} from "./MegaMenu";
 import MobileServicesMenu, { type ServiceGroup } from "./MobileServicesMenu";
 import ProductsMegaMenu, {
   parseProductLinks,
@@ -432,8 +437,55 @@ export default function Header() {
     menuItems && menuItems.length > 0 ? menuItems : legacyItems
   ).filter((item) => item.label);
 
-  /* Mobile Services menu uses the SAME data as the desktop mega menu */
-  const serviceGroups: ServiceGroup[] = MENU_COLUMNS.map((col) => ({
+  /* Services mega menu: everything (columns, links, banner) comes from
+     WordPress > Header > Services Mega Menu. Desktop and mobile share it. */
+  const servicesMenuData: MegaMenuData = {
+    enabled: true,
+
+    columns: [
+      {
+        icon: header.megaMenuCol1Icon || "",
+        title: header.megaMenuCol1Title || "",
+        description: header.megaMenuCol1Description || "",
+        links: header.megaMenuCol1Links || "",
+      },
+      {
+        icon: header.megaMenuCol2Icon || "",
+        title: header.megaMenuCol2Title || "",
+        description: header.megaMenuCol2Description || "",
+        links: header.megaMenuCol2Links || "",
+      },
+      {
+        icon: header.megaMenuCol3Icon || "",
+        title: header.megaMenuCol3Title || "",
+        description: header.megaMenuCol3Description || "",
+        links: header.megaMenuCol3Links || "",
+      },
+    ],
+
+    bannerLabel: header.megaMenuBannerLabel || "",
+    bannerTitle: header.megaMenuBannerTitle || "",
+    bannerDescription: header.megaMenuBannerDescription || "",
+    bannerButtonText: header.megaMenuBannerButtonText || "",
+    bannerButtonUrl: header.megaMenuBannerButtonUrl || "",
+  };
+
+  const serviceColumns = buildServiceColumns(servicesMenuData.columns);
+
+  const servicesEnabled =
+    Boolean(header.megaMenuEnabled) && serviceColumns.length > 0;
+
+  const servicesMenuUrl =
+    items.find((item) => item.menu === "services")?.url || "/services";
+
+  const hasServicesBanner = Boolean(
+    servicesMenuData.bannerLabel ||
+      servicesMenuData.bannerTitle ||
+      servicesMenuData.bannerDescription ||
+      servicesMenuData.bannerButtonText
+  );
+
+  const serviceGroups: ServiceGroup[] = serviceColumns.map((col) => ({
     title: col.title,
     description: col.description,
     links: col.links.map((link) => ({
@@ -553,7 +605,7 @@ export default function Header() {
           <nav className="codm-header-nav" aria-label="Main navigation">
             {items.map((item, index) => {
               const megaKey =
-                item.menu === "services" && header.megaMenuEnabled
+                item.menu === "services" && servicesEnabled
                   ? "services"
                   : item.menu === "products" && productsEnabled
                     ? "products"
@@ -615,40 +667,12 @@ export default function Header() {
             })}
           </nav>
 
-          {header.megaMenuEnabled && openMenu === "services" && (
+          {servicesEnabled && openMenu === "services" && (
             <MegaMenu
               onMouseEnter={() => openMenuFor("services")}
               onMouseLeave={closeMenu}
-              data={{
-                enabled: true,
-
-                columns: [
-                  {
-                    icon: header.megaMenuCol1Icon,
-                    title: header.megaMenuCol1Title,
-                    description: header.megaMenuCol1Description,
-                    links: header.megaMenuCol1Links,
-                  },
-                  {
-                    icon: header.megaMenuCol2Icon,
-                    title: header.megaMenuCol2Title,
-                    description: header.megaMenuCol2Description,
-                    links: header.megaMenuCol2Links,
-                  },
-                  {
-                    icon: header.megaMenuCol3Icon,
-                    title: header.megaMenuCol3Title,
-                    description: header.megaMenuCol3Description,
-                    links: header.megaMenuCol3Links,
-                  },
-                ],
-
-                bannerLabel: header.megaMenuBannerLabel,
-                bannerTitle: header.megaMenuBannerTitle,
-                bannerDescription: header.megaMenuBannerDescription,
-                bannerButtonText: header.megaMenuBannerButtonText,
-                bannerButtonUrl: header.megaMenuBannerButtonUrl,
-              }}
+              data={servicesMenuData}
+              servicesHref={servicesMenuUrl}
             />
           )}
 
@@ -667,7 +691,7 @@ export default function Header() {
 
                 if (
                   item.menu === "services" &&
-                  header.megaMenuEnabled &&
+                  servicesEnabled &&
                   serviceGroups.length > 0
                 ) {
                   return (
@@ -678,25 +702,41 @@ export default function Header() {
                       servicesHref={item.url}
                       onNavigate={() => setMobileMenuOpen(false)}
                       footer={
-                        <div className="codm-mobile-services-banner">
-                          <p className="codm-mobile-services-banner-label">
-                            Government Commercial Agency <em>Supplier</em>
-                          </p>
-                          <p className="codm-mobile-services-banner-title">
-                            G-Cloud 15 • Lot 3: Cloud Support
-                          </p>
-                          <p className="codm-mobile-services-group-desc">
-                            Salesforce, AI, integration, data and cloud
-                            application services for the public sector
-                          </p>
-                          <a
-                            href={`${BASE_URL}/services/technical-support`}
-                            className="codm-mobile-services-banner-btn"
-                            onClick={() => setMobileMenuOpen(false)}
-                          >
-                            Explore G-Cloud 15 →
-                          </a>
-                        </div>
+                        hasServicesBanner ? (
+                          <div className="codm-mobile-services-banner">
+                            {servicesMenuData.bannerLabel && (
+                              <p className="codm-mobile-services-banner-label">
+                                <BannerLabel
+                                  text={servicesMenuData.bannerLabel}
+                                />
+                              </p>
+                            )}
+
+                            {servicesMenuData.bannerTitle && (
+                              <p className="codm-mobile-services-banner-title">
+                                <BannerTitle
+                                  text={servicesMenuData.bannerTitle}
+                                />
+                              </p>
+                            )}
+
+                            {servicesMenuData.bannerDescription && (
+                              <p className="codm-mobile-services-group-desc">
+                                {servicesMenuData.bannerDescription}
+                              </p>
+                            )}
+
+                            {servicesMenuData.bannerButtonText && (
+                              <a
+                                href={servicesMenuData.bannerButtonUrl || "#"}
+                                className="codm-mobile-services-banner-btn"
+                                onClick={() => setMobileMenuOpen(false)}
+                              >
+                                {servicesMenuData.bannerButtonText} {"\u2192"}
+                              </a>
+                            )}
+                          </div>
+                        ) : null
                       }
                     />
                   );
