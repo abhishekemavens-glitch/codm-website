@@ -395,6 +395,15 @@ export default function PartnerBenefitsSection() {
     loadBenefits();
   }, []);
 
+  /* Desktop: same card width as the 3-column Services grid, but with
+     fewer than 3 cards the group is centred instead of sitting on the left. */
+  const desktopLayout =
+    benefits.length >= 3
+      ? "lg:grid-cols-3"
+      : benefits.length === 2
+        ? "lg:grid-cols-2 lg:max-w-[701px] lg:mx-auto"
+        : "lg:grid-cols-1 lg:max-w-[343px] lg:mx-auto";
+
   return (
     <section
       id="partner-benefits"
@@ -458,7 +467,7 @@ export default function PartnerBenefitsSection() {
           <>
           <div
             ref={trackRef}
-            className="
+            className={`
               codm-pb-track
               mt-9
               flex
@@ -471,11 +480,11 @@ export default function PartnerBenefitsSection() {
               scroll-smooth
               pb-2
               lg:grid
-              lg:grid-cols-3
               lg:snap-none
               lg:overflow-visible
               lg:pb-0
-            "
+              ${desktopLayout}
+            `}
           >
             {benefits.map((benefit, index) => (
               <div
