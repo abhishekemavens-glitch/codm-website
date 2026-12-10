@@ -42,8 +42,10 @@ export type ProductPageData = {
     description: string;
     primaryLabel: string;
     primaryUrl: string;
+    primaryNewTab?: boolean;
     secondaryLabel: string;
     secondaryUrl: string;
+    secondaryNewTab?: boolean;
     image: Pair;
   };
   facts: { enabled: boolean; items: Fact[] };
@@ -109,17 +111,29 @@ function SmartLink({
   href,
   className,
   children,
+  newTab,
 }: {
   href: string;
   className?: string;
   children: React.ReactNode;
+  newTab?: boolean;
 }) {
-  if (isExternal(href) || href.startsWith("#") || href.startsWith("mailto:")) {
+  // Keep the existing behaviour for other links:
+  // external links open in a new tab by default.
+  // Product hero buttons can explicitly override that behaviour.
+  const opensNewTab = newTab ?? isExternal(href);
+
+  if (
+    isExternal(href) ||
+    href.startsWith("#") ||
+    href.startsWith("mailto:") ||
+    newTab === true
+  ) {
     return (
       <a
         href={href}
         className={className}
-        {...(isExternal(href)
+        {...(opensNewTab
           ? { target: "_blank", rel: "noopener noreferrer" }
           : {})}
       >
@@ -642,13 +656,17 @@ const Play = () => (
 function Buttons({
   primaryLabel,
   primaryUrl,
+  primaryNewTab,
   secondaryLabel,
   secondaryUrl,
+  secondaryNewTab,
 }: {
   primaryLabel: string;
   primaryUrl: string;
+  primaryNewTab?: boolean;
   secondaryLabel: string;
   secondaryUrl: string;
+  secondaryNewTab?: boolean;
 }) {
   if (!primaryLabel && !secondaryLabel) return null;
 
@@ -658,6 +676,7 @@ function Buttons({
         <SmartLink
           href={primaryUrl || "/contact"}
           className="codm-pp-btn codm-pp-btn-primary"
+          newTab={primaryNewTab}
         >
           {primaryLabel}
           <Arrow />
@@ -668,6 +687,7 @@ function Buttons({
         <SmartLink
           href={secondaryUrl || "#"}
           className="codm-pp-btn codm-pp-btn-ghost"
+          newTab={secondaryNewTab}
         >
           {secondaryLabel}
           <Play />
@@ -769,8 +789,10 @@ export default function ProductPage({
         <Buttons
           primaryLabel={hero.primaryLabel}
           primaryUrl={hero.primaryUrl}
+          primaryNewTab={hero.primaryNewTab}
           secondaryLabel={hero.secondaryLabel}
           secondaryUrl={hero.secondaryUrl}
+          secondaryNewTab={hero.secondaryNewTab}
         />
       </div>
 
