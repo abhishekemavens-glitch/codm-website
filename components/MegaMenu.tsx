@@ -287,13 +287,39 @@ export default function MegaMenu({
       data.bannerButtonText
   );
 
+  /* One grid track per column that really exists, so the columns always
+     fill the full width (no empty space on the right when WordPress has
+     3 columns instead of 4). The column with long links gets a wider track. */
+  const gridTemplate = columns
+    .map((col) => (col.split ? "minmax(0, 1.5fr)" : "minmax(0, 1fr)"))
+    .join(" ");
+
   return (
     <div
-      className="codm-megamenu"
+      className="codm-megamenu codm-megamenu-services"
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
     >
-      <div className="codm-megamenu-columns">
+      <style>{`
+        @media (min-width: 1024px) {
+          .codm-megamenu.codm-megamenu-services .codm-megamenu-columns {
+            display: grid !important;
+            grid-template-columns: var(--codm-mm-services-grid) !important;
+          }
+
+          .codm-megamenu.codm-megamenu-services
+            .codm-megamenu-columns
+            > .codm-megamenu-column {
+            grid-column: auto !important;
+            min-width: 0;
+          }
+        }
+      `}</style>
+
+      <div
+        className="codm-megamenu-columns"
+        style={{ ["--codm-mm-services-grid" as string]: gridTemplate }}
+      >
         {columns.map((col, colIndex) => {
           const halves = col.split
             ? [
