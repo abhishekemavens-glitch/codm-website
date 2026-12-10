@@ -165,11 +165,12 @@ type WpPage = {
 
     primaryLabel: string | null;
     primaryUrl: string | null;
+    primaryNewTab: boolean | null;
 
     secondaryLabel: string | null;
     secondaryUrl: string | null;
+    secondaryNewTab: boolean | null;
   } | null;
-};
 
 /* =========================================================
    WORDPRESS BLOG POST TYPE
@@ -274,15 +275,17 @@ const PAGE_FIELDS = `
     }
   }
 
-  aboutHero {
+    aboutHero {
     headline
     description
 
     primaryLabel
     primaryUrl
+    primaryNewTab
 
     secondaryLabel
     secondaryUrl
+    secondaryNewTab
   }
 
   seo {
