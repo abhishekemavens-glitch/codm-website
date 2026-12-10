@@ -13,6 +13,10 @@ type FooterData = {
   aiLlm: string;
   industries: string;
   company: string;
+  servicesTitle: string;
+  aiLlmTitle: string;
+  industriesTitle: string;
+  companyTitle: string;
   leftLogo1: string;
   leftLogo2: string;
   leftLogo3: string;
@@ -102,6 +106,10 @@ export default function Footer() {
                     aiLlm
                     industries
                     company
+                    servicesTitle
+                    aiLlmTitle
+                    industriesTitle
+                    companyTitle
                     leftLogo1
                     leftLogo2
                     leftLogo3
@@ -288,7 +296,7 @@ export default function Footer() {
         {services.length > 0 && (
           <FooterAccordion
             id="services"
-            title="Services"
+            title={footer.servicesTitle || "Services"}
             isOpen={openSections.includes("services")}
             onToggle={() => toggleSection("services")}
           >
@@ -300,7 +308,7 @@ export default function Footer() {
         {aiLlm.length > 0 && (
           <FooterAccordion
             id="ai-llm"
-            title="AI & LLM Overview"
+            title={footer.aiLlmTitle || "AI & LLM Overview"}
             isOpen={openSections.includes("ai-llm")}
             onToggle={() => toggleSection("ai-llm")}
           >
@@ -312,7 +320,7 @@ export default function Footer() {
         {industries.length > 0 && (
           <FooterAccordion
             id="industries"
-            title="Industries"
+            title={footer.industriesTitle || "Industries"}
             isOpen={openSections.includes("industries")}
             onToggle={() => toggleSection("industries")}
           >
@@ -324,7 +332,7 @@ export default function Footer() {
         {company.length > 0 && (
           <FooterAccordion
             id="company"
-            title="Company"
+            title={footer.companyTitle || "Company"}
             isOpen={openSections.includes("company")}
             onToggle={() => toggleSection("company")}
           >
