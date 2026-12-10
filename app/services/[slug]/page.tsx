@@ -108,9 +108,11 @@ async function getServicePage(
                   headline
                   description
                   primaryLabel
-                  primaryUrl
-                  secondaryLabel
-                  secondaryUrl
+primaryUrl
+primaryNewTab
+secondaryLabel
+secondaryUrl
+secondaryNewTab
                 }
 
                 featuredImage {
