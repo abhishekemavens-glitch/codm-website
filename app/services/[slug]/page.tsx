@@ -28,11 +28,13 @@ type ServicePageData = {
     headline: string | null;
     description: string | null;
 
-    primaryLabel: string | null;
-    primaryUrl: string | null;
+   primaryLabel: string | null;
+primaryUrl: string | null;
+primaryNewTab: boolean | null;
 
-    secondaryLabel: string | null;
-    secondaryUrl: string | null;
+secondaryLabel: string | null;
+secondaryUrl: string | null;
+secondaryNewTab: boolean | null;
   } | null;
 
   /* FEATURED IMAGE */
@@ -485,6 +487,8 @@ export default async function ServicePage({
               {primaryLabel && (
                 <a
                   href={primaryUrl || "#"}
+  target={hero?.primaryNewTab ? "_blank" : undefined}
+  rel={hero?.primaryNewTab ? "noopener noreferrer" : undefined}
                   className="
                     inline-flex
                     h-[54px]
@@ -515,6 +519,8 @@ export default async function ServicePage({
               {secondaryLabel && (
                 <a
                   href={secondaryUrl || "#"}
+  target={hero?.secondaryNewTab ? "_blank" : undefined}
+  rel={hero?.secondaryNewTab ? "noopener noreferrer" : undefined}
                   className="
                     codm-hero-secondary-btn
                     inline-flex
