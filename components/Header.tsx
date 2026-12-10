@@ -47,6 +47,8 @@ type HeaderData = {
   megaMenuBannerDescription: string;
   megaMenuBannerButtonText: string;
   megaMenuBannerButtonUrl: string;
+  megaMenuAllServicesButtonText: string;
+  megaMenuAllServicesButtonUrl: string;
 };
 
 /* One item of the main menu (managed in WordPress: Header > Main Menu).
@@ -318,6 +320,8 @@ export default function Header() {
                     megaMenuBannerDescription
                     megaMenuBannerButtonText
                     megaMenuBannerButtonUrl
+                    megaMenuAllServicesButtonText
+                    megaMenuAllServicesButtonUrl
                   }
                 }
               }
@@ -468,6 +472,10 @@ export default function Header() {
     bannerDescription: header.megaMenuBannerDescription || "",
     bannerButtonText: header.megaMenuBannerButtonText || "",
     bannerButtonUrl: header.megaMenuBannerButtonUrl || "",
+    allServicesButtonText:
+      header.megaMenuAllServicesButtonText || "View all services",
+    allServicesButtonUrl:
+      header.megaMenuAllServicesButtonUrl || "/services",
   };
 
   const serviceColumns = buildServiceColumns(servicesMenuData.columns);
