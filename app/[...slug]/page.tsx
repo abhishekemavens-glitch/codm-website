@@ -159,7 +159,7 @@ type WpPage = {
     } | null;
   } | null;
 
-  aboutHero: {
+   aboutHero: {
     headline: string | null;
     description: string | null;
 
@@ -171,6 +171,7 @@ type WpPage = {
     secondaryUrl: string | null;
     secondaryNewTab: boolean | null;
   } | null;
+};
 
 /* =========================================================
    WORDPRESS BLOG POST TYPE
