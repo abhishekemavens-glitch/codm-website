@@ -17,6 +17,8 @@ export type MegaMenuData = {
   bannerDescription: string;
   bannerButtonText: string;
   bannerButtonUrl: string;
+  allServicesButtonText: string;
+  allServicesButtonUrl: string;
 };
 
 export type MegaMenuLink = {
@@ -284,7 +286,8 @@ export default function MegaMenu({
     data.bannerLabel ||
       data.bannerTitle ||
       data.bannerDescription ||
-      data.bannerButtonText
+      data.bannerButtonText ||
+      data.allServicesButtonText
   );
 
   /* One grid track per column that really exists, so the columns always
@@ -405,10 +408,15 @@ export default function MegaMenu({
               </a>
             )}
 
-            <a href={servicesHref} className="codm-megamenu-all-services">
-              <span>View all services</span>
-              <span aria-hidden="true">{"\u2192"}</span>
-            </a>
+            {(data.allServicesButtonText || "View all services") && (
+              <a
+                href={data.allServicesButtonUrl || servicesHref}
+                className="codm-megamenu-all-services"
+              >
+                <span>{data.allServicesButtonText || "View all services"}</span>
+                <span aria-hidden="true">{"\u2192"}</span>
+              </a>
+            )}
           </div>
         </div>
       )}
