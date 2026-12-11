@@ -25,6 +25,11 @@ const WORDPRESS_GRAPHQL_URL =
 /* Salesforce picklist values are limited to 255 characters */
 const SF_PICKLIST_MAX = 255;
 
+/* Salesforce custom field "Page URL" (Lead). Replace with your real
+   Field ID: Setup > Object Manager > Lead > Fields > Page URL.
+   It starts with "00N". */
+const SF_PAGE_URL_FIELD_ID = "00N_PASTE_YOUR_FIELD_ID_HERE";
+
 type LinkRow = {
   icon: string | null;
   label: string | null;
@@ -212,6 +217,8 @@ export default function ContactForm() {
       retURL: pageUrl,
       /* Salesforce standard Web-to-Lead field for Lead Source */
       lead_source: leadSource,
+      /* Same URL in a custom field that automation won't overwrite */
+      [SF_PAGE_URL_FIELD_ID]: pageUrl,
       first_name: String(data.get("first_name") ?? "").trim(),
       last_name: String(data.get("last_name") ?? "").trim(),
       email: String(data.get("email") ?? "").trim(),
