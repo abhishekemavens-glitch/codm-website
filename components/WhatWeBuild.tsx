@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { KeyboardEvent } from "react";
 import SectionHeading from "@/components/SectionHeading";
 import { Reveal, Stagger, StaggerItem } from "@/components/Reveal";
 
@@ -13,6 +14,11 @@ type ProductNode = {
   iconUrl: string | null;
   productTags: string[] | null;
   cardLayout: string | null;
+  cardUrl: string | null;
+  cardOpenInNewTab: boolean;
+  buttonText: string | null;
+  buttonUrl: string | null;
+  buttonOpenInNewTab: boolean;
   featuredImage?: {
     node?: {
       sourceUrl?: string;
@@ -50,6 +56,27 @@ function ProductCard({ product }: { product: ProductNode }) {
   const layout = normalizeLayout(product.cardLayout);
   const image = product.featuredImage?.node;
   const tags = product.productTags ?? [];
+  const hasCardLink = Boolean(product.cardUrl);
+
+  const handleCardClick = () => {
+    if (!product.cardUrl) return;
+
+    if (product.cardOpenInNewTab) {
+      window.open(product.cardUrl, "_blank", "noopener,noreferrer");
+    } else {
+      window.location.assign(product.cardUrl);
+    }
+  };
+
+  const handleCardKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    // Let the independent button/link handle its own keyboard interaction.
+    if ((event.target as HTMLElement).closest("a, button")) return;
+
+    if (hasCardLink && (event.key === "Enter" || event.key === " ")) {
+      event.preventDefault();
+      handleCardClick();
+    }
+  };
 
   const media = image?.sourceUrl ? (
     <div className="wwb-media">
@@ -85,40 +112,75 @@ function ProductCard({ product }: { product: ProductNode }) {
           ))}
         </ul>
       )}
+
+      {product.buttonText && product.buttonUrl && (
+        <a
+          href={product.buttonUrl}
+          target={product.buttonOpenInNewTab ? "_blank" : undefined}
+          rel={product.buttonOpenInNewTab ? "noopener noreferrer" : undefined}
+          className="wwb-button"
+          onClick={(event) => event.stopPropagation()}
+          onKeyDown={(event) => event.stopPropagation()}
+        >
+          {product.buttonText}
+          <span aria-hidden="true"> →</span>
+        </a>
+      )}
     </div>
   );
 
+  let cardContent;
+
   if (layout === "feature-right") {
-    return (
-      <article className="wwb-card wwb-feature wwb-feature-right">
+    cardContent = (
+      <>
         {body}
         {media}
-      </article>
+      </>
     );
-  }
-
-  if (layout === "feature-left") {
-    return (
-      <article className="wwb-card wwb-feature wwb-feature-left">
+  } else if (layout === "feature-left") {
+    cardContent = (
+      <>
         {media}
         {body}
-      </article>
+      </>
     );
-  }
-
-  if (layout === "compact") {
-    return (
-      <article className="wwb-card wwb-compact">
+  } else if (layout === "compact") {
+    cardContent = (
+      <>
         <div className="wwb-glow" aria-hidden="true" />
         {body}
-      </article>
+      </>
+    );
+  } else {
+    cardContent = (
+      <>
+        {media}
+        {body}
+      </>
     );
   }
 
+  const cardClassName =
+    layout === "compact"
+      ? "wwb-card wwb-compact"
+      : layout === "card-top"
+        ? "wwb-card wwb-card-top"
+        : `wwb-card wwb-feature wwb-feature-${
+            layout === "feature-right" ? "right" : "left"
+          }`;
+
   return (
-    <article className="wwb-card wwb-card-top">
-      {media}
-      {body}
+    <article
+      className={cardClassName}
+      onClick={hasCardLink ? handleCardClick : undefined}
+      onKeyDown={hasCardLink ? handleCardKeyDown : undefined}
+      role={hasCardLink ? "link" : undefined}
+      tabIndex={hasCardLink ? 0 : undefined}
+      aria-label={hasCardLink ? `View ${decodeEntities(product.title)}` : undefined}
+      style={{ cursor: hasCardLink ? "pointer" : undefined }}
+    >
+      {cardContent}
     </article>
   );
 }
@@ -164,6 +226,11 @@ export default function WhatWeBuild({
                     iconUrl
                     productTags
                     cardLayout
+                    cardUrl
+                    cardOpenInNewTab
+                    buttonText
+                    buttonUrl
+                    buttonOpenInNewTab
                     featuredImage {
                       node {
                         sourceUrl
