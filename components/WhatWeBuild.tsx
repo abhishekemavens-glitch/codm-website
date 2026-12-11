@@ -7,6 +7,13 @@ import { Reveal, Stagger, StaggerItem } from "@/components/Reveal";
 
 type CardLayout = "feature-left" | "compact" | "feature-right" | "card-top";
 
+type SectionHeadingSettings = {
+  eyebrow: string;
+  title: string;
+  highlight: string;
+  description: string;
+};
+
 type ProductNode = {
   id: string;
   title: string;
@@ -201,6 +208,7 @@ export default function WhatWeBuild({
   description?: string;
 }) {
   const [products, setProducts] = useState<ProductNode[]>([]);
+  const [sectionHeading, setSectionHeading] = useState<SectionHeadingSettings | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -212,6 +220,12 @@ export default function WhatWeBuild({
           body: JSON.stringify({
             query: `
               query WhatWeBuild {
+                whatWeBuildSectionHeading {
+                  eyebrow
+                  title
+                  highlight
+                  description
+                }
                 aiProducts(
                   first: 20
                   where: {
@@ -256,6 +270,7 @@ export default function WhatWeBuild({
         }
 
         setProducts(result?.data?.aiProducts?.nodes ?? []);
+        setSectionHeading(result?.data?.whatWeBuildSectionHeading ?? null);
       } catch (error) {
         console.error("Failed to load What We Build:", error);
       } finally {
@@ -276,10 +291,10 @@ export default function WhatWeBuild({
       <div className="wwb-container">
         <Reveal distance={20}>
           <SectionHeading
-            eyebrow={eyebrow}
-            title={title}
-            gradientText={highlight}
-            description={description}
+            eyebrow={sectionHeading?.eyebrow ?? eyebrow}
+            title={sectionHeading?.title ?? title}
+            gradientText={sectionHeading?.highlight ?? highlight}
+            description={sectionHeading?.description ?? description}
           />
         </Reveal>
 
