@@ -5,21 +5,31 @@ import { useEffect, useState, type FormEvent } from "react";
 /* =========================================================
    EXPERT FORM
    Submits exactly like ContactForm: straight to Salesforce
-   Web-to-Lead. The Salesforce URL, org ID and lead source come
-   from WordPress (Contact Cards > Contact Form), so nothing is
+   Web-to-Lead. The Salesforce URL and org ID come from
+   WordPress (Contact Cards > Contact Form), so nothing is
    hard-coded here.
 
-   Includes a hidden "page_url" field that records which page
-   the enquiry was sent from.
+   LeadSource = the page URL the form was submitted from.
+   (Salesforce: Lead Source picklist must NOT be restricted,
+   otherwise the URL is rejected and the default is used.)
    ========================================================= */
 
 const WORDPRESS_GRAPHQL_URL =
   "https://lightyellow-echidna-411021.hostingersite.com/graphql/";
 
+/* Salesforce picklist values are limited to 255 characters */
+const SF_PICKLIST_MAX = 255;
+
+/* Salesforce custom field "Page URL" (Lead). Replace with your real
+   Field ID: Setup > Object Manager > Lead > Fields > Page URL.
+   It starts with "00N". While it is still the placeholder, it is
+   simply not sent. */
+const SF_PAGE_URL_FIELD_ID = "00N_PASTE_YOUR_FIELD_ID_HERE";
+const hasPageUrlField = /^00N[A-Za-z0-9]{12,15}$/.test(SF_PAGE_URL_FIELD_ID);
+
 type SalesforceConfig = {
   sfUrl: string | null;
   sfOid: string | null;
-  leadSource: string | null;
 };
 
 type Status = "idle" | "submitting" | "success" | "error";
@@ -30,14 +40,8 @@ export default function ExpertForm() {
   const [company, setCompany] = useState("");
   const [message, setMessage] = useState("");
   const [website, setWebsite] = useState(""); /* spam trap: stays empty */
-  const [pageUrl, setPageUrl] = useState(""); /* hidden field: current page */
   const [config, setConfig] = useState<SalesforceConfig | null>(null);
   const [status, setStatus] = useState<Status>("idle");
-
-  /* Record the page the visitor is on (hidden field) */
-  useEffect(() => {
-    setPageUrl(window.location.href);
-  }, []);
 
   /* Salesforce settings from WordPress (same source as ContactForm) */
   useEffect(() => {
@@ -54,7 +58,6 @@ export default function ExpertForm() {
                 contactForm {
                   sfUrl
                   sfOid
-                  leadSource
                 }
               }
             `,
@@ -105,16 +108,24 @@ export default function ExpertForm() {
     const lastName = parts.length > 0 ? parts[parts.length - 1] : "";
     const firstName = parts.length > 1 ? parts.slice(0, -1).join(" ") : "";
 
-    const currentPage = pageUrl || window.location.href;
-    const description = [message.trim(), `Page: ${currentPage}`]
+    /* Page the visitor submitted from — read at submit time so it is
+       always the real, current URL. */
+    const pageUrl = window.location.href;
+
+    /* LeadSource = page URL (trimmed to Salesforce's 255-char limit) */
+    const leadSource = pageUrl.slice(0, SF_PICKLIST_MAX);
+
+    const description = [message.trim(), `Page URL: ${pageUrl}`]
       .filter(Boolean)
       .join("\n\n");
 
     const body = new URLSearchParams({
       oid: config.sfOid,
-      retURL: currentPage,
-      /* must exactly match a value in the Salesforce Lead Source picklist */
-      lead_source: config.leadSource || "Website",
+      retURL: pageUrl,
+      /* Salesforce standard Web-to-Lead field for Lead Source */
+      lead_source: leadSource,
+      /* Same URL in a custom field that automation won't overwrite */
+      ...(hasPageUrlField ? { [SF_PAGE_URL_FIELD_ID]: pageUrl } : {}),
       first_name: firstName,
       last_name: lastName,
       email: email.trim(),
@@ -210,9 +221,6 @@ export default function ExpertForm() {
             maxLength={3000}
           />
         </label>
-
-        {/* Hidden field: the page this enquiry was sent from */}
-        <input type="hidden" name="page_url" value={pageUrl} readOnly />
 
         {/* Hidden spam trap: people never see or fill this */}
         <input
