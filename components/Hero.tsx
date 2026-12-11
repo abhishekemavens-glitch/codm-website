@@ -1,9 +1,165 @@
+
+User attachment
+User attachment
+THis should also comes from backend add heading in that also
+Worked for 23s
+
+Yes. The complete What We Build heading will now also be editable from WordPress Admin, just like the product cards.
+
+I've updated both complete files.
+1. Updated files
+
+Updated PHP file
+
+Admin settings, saving fields and GraphQL integration. Existing product links and Partners in Success code retained.
+PHP syntax validated
+
+Download updated codm-headless.php⁠
+
+Updated WhatWeBuild.tsx
+
+Fetches heading content dynamically from WordPress GraphQL.
+
+Download updated WhatWeBuild.tsx⁠
+2. New WordPress Admin setting
+
+Under What We Build → Section Heading, you'll get these fields:
+GitHub - fnpen/wordpress-modern-settings-page-boilerplate: The boilerplate of plugin or theme settings page using WordPress packages and make UI and UX close to WordPress and Gutenberg backend. · GitHub
+
+Backend field
+	
+
+Default content
+
+Eyebrow
+	
+
+What We Build
+
+Main Heading
+	
+
+Meet the products
+
+Highlighted Heading
+	
+
+we're building.
+
+Description
+	
+
+A full spectrum of AI capabilities...
+3. Implementation
+
+    Replace the previous updated PHP file with this version.
+
+    Replace WhatWeBuild.tsx with the new version.
+
+    Save the PHP file.
+
+    Open WordPress → What We Build → Section Heading.
+
+    Edit the heading and description and save.
+
+    Deploy your Next.js website.
+
+Result: Both the section heading and individual product cards will now be controlled from WordPress Admin. No need to edit React code whenever you want to change the heading.
+codm-headless-updated.phpCode
+WhatWeBuild.tsxCode
+User attachment
+Pasted text(20261211-093347).txtDocument
+Video should be cover only first screen
+Worked for 12s
+
+Understood. The Hero video should behave as a full-screen cover video, limited to the first screen of the website.
+
+The expected behavior:
+
+    Video covers the first viewport (100% screen width and height).
+
+    Video uses object-fit: cover, without stretching.
+
+    Video plays automatically, muted and loops.
+
+    Hero heading, logos and buttons remain visible above the video.
+
+    Scrolling down reveals the next sections normally.
+
+    Video must not continue behind the remaining website sections.
+
+Changes in Hero.tsx
+
+1. Replace the opening <section> class with:
+
+className="
+  relative
+  min-h-[calc(100svh-78px)]
+  overflow-hidden
+  bg-[var(--background)]
+  transition-colors
+  duration-500
+"
+
+2. Add this background video immediately after the opening section tag:
+
+{/* FULL SCREEN HERO VIDEO BACKGROUND */}
+<div
+  ref={heroMediaRef as Ref<HTMLDivElement>}
+  className="absolute inset-0 z-0 overflow-hidden"
+>
+  {hero.videoUrl ? (
+    <video
+      className="absolute inset-0 h-full w-full object-cover"
+      src={hero.videoUrl}
+      autoPlay
+      muted
+      loop
+      playsInline
+      preload="auto"
+      poster={hero.featuredImage?.node?.sourceUrl || undefined}
+      aria-label="CODM Hero Background Video"
+    />
+  ) : hero.featuredImage?.node?.sourceUrl ? (
+    <img
+      src={hero.featuredImage.node.sourceUrl}
+      alt={hero.featuredImage.node.altText || "CODM Hero"}
+      className="absolute inset-0 h-full w-full object-cover"
+    />
+  ) : null}
+
+  {/* Overlay for text readability */}
+  <div className="absolute inset-0 bg-black/30" />
+</div>
+
+3. Change the main content wrapper:
+
+Replace:
+
+<div className="relative mx-auto px-5">
+
+With:
+
+<div className="relative z-10 mx-auto flex min-h-[calc(100svh-78px)] w-full flex-col justify-center px-5">
+
+4. Remove the old HERO MEDIA block entirely.
+
+Remove the existing block beginning with:
+
+{/* HERO MEDIA */}
+
+This is important because the video is now the background rather than a separate media panel below the heading.
+
+Result: The video covers only the first screen, while the rest of the website scrolls normally.
+
+Keep your existing codm-animations hooks and WordPress GraphQL integration.
 "use client";
 
 import { useEffect, useState } from "react";
 import type { Ref } from "react";
 import {
   useMagneticButton,
+  useScrollScale,
   useRevealSequence,
 } from "@/lib/codm-animations";
 
@@ -107,6 +263,7 @@ function useIsDark() {
 }
 
 export default function Hero() {
+  const heroMediaRef = useScrollScale();
   const isDark = useIsDark();
 
   const { ref: heroRevealRef, isVisible: heroVisible } =
@@ -146,7 +303,6 @@ export default function Hero() {
                     button2Text
                     button2Url
                     button1NewTab
-                    button2NewTab
                     heroLogos {
                       light
                       dark
@@ -224,11 +380,17 @@ export default function Hero() {
   if (loading) {
     return (
       <section
-        className="relative min-h-[calc(100svh-150px)] overflow-hidden bg-[var(--background)]"
+        className="
+          relative
+          min-h-[calc(100vh-78px)]
+          overflow-hidden
+          bg-[var(--background)]
+          pt-[78px]
+        "
         aria-hidden="true"
       >
-        <div className="mx-auto flex min-h-[calc(100svh-150px)] max-w-[1200px] items-center px-5">
-          <div className="min-h-[1px] w-full" />
+        <div className="mx-auto max-w-[1200px] px-5">
+          <div className="min-h-[calc(100vh-78px)]" />
         </div>
       </section>
     );
@@ -263,8 +425,6 @@ export default function Hero() {
   const mainHeading = hero.mainHeading || "";
   const highlight = hero.highlight || "";
   const description = hero.description || "";
-  const heroVideoUrl = hero.videoUrl || "";
-  const heroImageUrl = hero.featuredImage?.node?.sourceUrl || "";
 
   /* =========================================
      LOGOS
@@ -286,28 +446,53 @@ export default function Hero() {
   return (
     <section
       id="hero"
-      className="relative w-full overflow-hidden bg-[var(--background)] transition-colors duration-500 md:flex md:h-[calc(100svh-150px)] md:min-h-[560px] md:flex-col md:justify-center"
+      className="
+        relative
+        overflow-hidden
+        bg-[var(--background)]
+        py-16
+        transition-colors
+        duration-500
+        md:py-24
+      "
     >
-      {/* SUBTLE BACKGROUND GLOW (DECORATIVE ONLY; VIDEO IS NOT A BACKGROUND) */}
+      {/* BACKGROUND GLOW */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-0 h-[360px] w-[700px] -translate-x-1/2 rounded-full blur-[140px]"
+        className="
+          pointer-events-none
+          absolute
+          left-1/2
+          top-0
+          h-[500px]
+          w-[800px]
+          -translate-x-1/2
+          rounded-full
+          blur-[140px]
+        "
         style={{
           background:
-            "radial-gradient(circle, rgba(114,92,255,0.10), transparent 70%)",
+            "radial-gradient(circle, rgba(114,92,255,0.12), transparent 70%)",
         }}
       />
 
-      <div className="relative z-10 mx-auto flex w-full max-w-[1400px] flex-col px-5 py-7 md:h-full md:justify-center md:px-8 md:py-4">
-        {/* TEXT CONTENT */}
-        <div ref={heroRevealRef} className="shrink-0">
+      <div className="relative mx-auto px-5">
+        {/* REVEAL WRAPPER */}
+        <div ref={heroRevealRef}>
           {/* LOGOS */}
           {logos.length > 0 && (
             <div
               className={`
-                codm-hero-logos codm-reveal
+                codm-hero-logos
+                codm-reveal
                 ${heroVisible ? "codm-visible" : ""}
-                mb-4 flex flex-wrap items-center justify-center gap-4 md:mb-3 md:gap-6
+                mb-8
+                flex
+                flex-wrap
+                items-center
+                justify-center
+                gap-5
+                md:gap-7
               `}
               style={{ transitionDelay: "0.05s" }}
             >
@@ -320,7 +505,15 @@ export default function Hero() {
                 return (
                   <div
                     key={`${src}-${index}`}
-                    className="flex h-10 min-w-[60px] items-center justify-center overflow-visible md:h-12"
+                    className="
+                      flex
+                      h-14
+                      min-w-[70px]
+                      items-center
+                      justify-center
+                      overflow-visible
+                      md:h-16
+                    "
                     style={{
                       animation: "none",
                       transition: "none",
@@ -334,7 +527,14 @@ export default function Hero() {
                     <img
                       src={src}
                       alt=""
-                      className="h-full max-h-10 w-auto max-w-[140px] object-contain md:max-h-12"
+                      className="
+                        h-full
+                        max-h-14
+                        w-auto
+                        max-w-[160px]
+                        object-contain
+                        md:max-h-16
+                      "
                       style={{
                         animation: "none",
                         transition: "none",
@@ -355,17 +555,32 @@ export default function Hero() {
           {/* HEADING */}
           <h1
             className={`
-              codm-hero-title codm-reveal-heading
+              codm-hero-title
+              codm-reveal-heading
               ${heroVisible ? "codm-visible" : ""}
-              mx-auto max-w-[950px] text-center text-[38px] font-medium
-              leading-[1.04] tracking-[-0.055em] text-[var(--foreground)]
-              sm:text-[46px] md:text-[56px] lg:text-[62px]
+              mx-auto
+              max-w-[950px]
+              text-center
+              text-[44px]
+              font-medium
+              leading-[1.03]
+              tracking-[-0.055em]
+              text-[var(--foreground)]
+              md:text-[64px]
             `}
             style={{ transitionDelay: "0.15s" }}
           >
             {mainHeading && <span className="block">{mainHeading}</span>}
+
             {highlight && (
-              <span className="codm-highlight block bg-clip-text text-transparent">
+              <span
+                className="
+                  codm-highlight
+                  block
+                  bg-clip-text
+                  text-transparent
+                "
+              >
                 {highlight}
               </span>
             )}
@@ -375,10 +590,18 @@ export default function Hero() {
           {description && (
             <p
               className={`
-                codm-hero-description codm-reveal
+                codm-hero-description
+                codm-reveal
                 ${heroVisible ? "codm-visible" : ""}
-                mx-auto mt-3 max-w-[700px] text-center font-['Inter']
-                text-[16px] font-normal leading-6 text-[#737B8D] md:text-[18px]
+                mx-auto
+                mt-5
+                max-w-[700px]
+                text-center
+                font-['Inter']
+                text-[20px]
+                font-normal
+                leading-[28px]
+                text-[#9AA3B8]
               `}
               style={{ transitionDelay: "0.3s" }}
             >
@@ -390,31 +613,81 @@ export default function Hero() {
           {(hero.button1Text || hero.button2Text) && (
             <div
               className={`
-                codm-hero-buttons codm-reveal
+                codm-hero-buttons
+                codm-reveal
                 ${heroVisible ? "codm-visible" : ""}
-                mt-5 flex flex-wrap items-center justify-center gap-3 md:mt-5
+                mt-8
+                flex
+                flex-wrap
+                items-center
+                justify-center
+                gap-3
               `}
               style={{ transitionDelay: "0.42s" }}
             >
+              {/* PRIMARY */}
               {hero.button1Text && (
                 <a
                   ref={primaryButtonRef as Ref<HTMLAnchorElement>}
                   href={hero.button1Url || "/contact"}
                   target={hero.button1NewTab ? "_blank" : "_self"}
                   rel={hero.button1NewTab ? "noopener noreferrer" : undefined}
-                  className="codm-hero-primary-button codm-magnetic codm-press inline-flex h-11 min-w-[190px] items-center justify-center rounded-full border border-transparent px-5 text-center font-['Plus_Jakarta_Sans'] text-base font-medium leading-none text-white transition-all duration-300 hover:opacity-90 md:h-12 md:text-[17px]"
+                  className="
+                    codm-hero-primary-button
+                    codm-magnetic
+                    codm-press
+                    inline-flex
+                    h-[53px]
+                    min-w-[227px]
+                    items-center
+                    justify-center
+                    rounded-full
+                    border
+                    border-transparent
+                    px-5
+                    text-center
+                    font-['Plus_Jakarta_Sans']
+                    text-[18px]
+                    font-medium
+                    leading-none
+                    text-white
+                    transition-all
+                    duration-300
+                    hover:opacity-90
+                  "
                 >
                   {hero.button1Text}
                 </a>
               )}
 
+              {/* SECONDARY */}
               {hero.button2Text && (
                 <a
                   ref={secondaryButtonRef as Ref<HTMLAnchorElement>}
                   href={hero.button2Url || "/services"}
                   target={hero.button2NewTab ? "_blank" : "_self"}
                   rel={hero.button2NewTab ? "noopener noreferrer" : undefined}
-                  className="codm-hero-secondary-button codm-magnetic codm-press inline-flex h-11 min-w-[160px] items-center justify-center rounded-full border px-5 text-center font-['Google_Sans_Flex'] text-base font-medium leading-none transition-all duration-300 hover:scale-[1.02] md:h-12 md:text-[17px]"
+                  className="
+                    codm-hero-secondary-button
+                    codm-magnetic
+                    codm-press
+                    inline-flex
+                    h-[53px]
+                    min-w-[177px]
+                    items-center
+                    justify-center
+                    rounded-full
+                    border
+                    px-5
+                    text-center
+                    font-['Google_Sans_Flex']
+                    text-[18px]
+                    font-medium
+                    leading-none
+                    transition-all
+                    duration-300
+                    hover:scale-[1.02]
+                  "
                 >
                   {hero.button2Text}
                 </a>
@@ -422,39 +695,98 @@ export default function Hero() {
             </div>
           )}
         </div>
+        {/* END REVEAL WRAPPER */}
 
-        {/* VIDEO / IMAGE FRAME - BELOW THE TEXT, NEVER A BACKGROUND */}
-        {(heroVideoUrl || heroImageUrl) && (
-          <div className="relative mx-auto mt-6 w-full max-w-[1320px] shrink-0 md:mt-5">
+        {/* HERO MEDIA */}
+        {(hero.videoUrl || hero.featuredImage?.node?.sourceUrl) && (
+          <div
+            ref={heroMediaRef as Ref<HTMLDivElement>}
+            className="
+              codm-hero-image-section
+              codm-hero-media-scale
+              relative
+              mx-auto
+              mt-12
+              w-full
+            "
+          >
+            {/* Ambient glow */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -bottom-8 left-1/2 h-24 w-3/4 -translate-x-1/2 rounded-full blur-[55px]"
+              className="
+                codm-hero-image-glow
+                pointer-events-none
+                absolute
+                bottom-[-80px]
+                left-1/2
+                h-[260px]
+                w-[75%]
+                -translate-x-1/2
+                rounded-full
+                blur-[90px]
+              "
               style={{
                 background:
-                  "radial-gradient(circle, rgba(114,92,255,0.22), transparent 70%)",
+                  "radial-gradient(circle, rgba(114,92,255,0.35), transparent 70%)",
               }}
             />
 
-            <div className="relative overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[0_18px_55px_rgba(0,0,0,0.12)] md:rounded-2xl">
-              <div className="relative h-[220px] w-full overflow-hidden sm:h-[260px] md:h-[clamp(190px,28svh,290px)]">
-                {heroVideoUrl ? (
+            {/* Media frame */}
+            <div
+              className="
+                codm-hero-image-frame
+                relative
+                overflow-hidden
+                rounded-[22px]
+                border
+                border-[var(--border)]
+                bg-[var(--surface)]
+                shadow-[0_30px_100px_rgba(0,0,0,0.20)]
+              "
+            >
+              <div
+                className="
+                  codm-hero-image-inner
+                  relative
+                  overflow-hidden
+                "
+              >
+                {hero.videoUrl ? (
                   <video
-                    className="block h-full w-full object-cover object-center"
-                    src={heroVideoUrl}
+                    className="
+                      codm-hero-dashboard-image
+                      block
+                      h-auto
+                      w-full
+                      object-cover
+                    "
+                    src={hero.videoUrl}
                     autoPlay
                     muted
                     loop
                     playsInline
-                    preload="metadata"
-                    poster={heroImageUrl || undefined}
+                    preload="auto"
+                    poster={hero.featuredImage?.node?.sourceUrl || undefined}
                     aria-label={hero.title || "CODM Hero Video"}
                   />
                 ) : (
-                  <img
-                    src={heroImageUrl}
-                    alt={hero.featuredImage?.node?.altText || hero.title || "CODM Hero"}
-                    className="block h-full w-full object-cover object-center"
-                  />
+                  hero.featuredImage?.node?.sourceUrl && (
+                    <img
+                      src={hero.featuredImage.node.sourceUrl}
+                      alt={
+                        hero.featuredImage.node.altText ||
+                        hero.title ||
+                        "CODM Software Dashboard"
+                      }
+                      className="
+                        codm-hero-dashboard-image
+                        block
+                        h-auto
+                        w-full
+                        object-contain
+                      "
+                    />
+                  )
                 )}
               </div>
             </div>
@@ -464,3 +796,5 @@ export default function Hero() {
     </section>
   );
 }
+
+
