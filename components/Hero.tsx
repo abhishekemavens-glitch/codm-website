@@ -601,9 +601,9 @@ export default function Hero() {
                     className="
                       codm-hero-dashboard-image
                       block
-                      h-[65vh]
-                      min-h-[360px]
-                      max-h-[650px]
+                      h-[100svh]
+                      min-h-[100svh]
+                      max-h-none
                       w-full
                       object-cover
                     "
