@@ -105,6 +105,12 @@ function Req() {
 export default function ContactForm() {
   const [content, setContent] = useState<Content | null>(null);
   const [status, setStatus] = useState<Status>("idle");
+  const [currentPageUrl, setCurrentPageUrl] = useState("");
+
+  useEffect(() => {
+    // Capture the current page URL on the client after hydration.
+    setCurrentPageUrl(window.location.href);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -186,13 +192,14 @@ export default function ContactForm() {
     const interested = String(data.get("interest") ?? "").trim();
     const message = String(data.get("message") ?? "").trim();
 
-    const leadSource = String(data.get("lead_source") ?? "").trim() || "Website";
+    // LeadSource is intentionally populated with the page URL.
     const pageUrl = String(data.get("page_url") ?? "").trim() || window.location.href;
+    const leadSource = String(data.get("lead_source") ?? "").trim() || pageUrl;
 
     const body = new URLSearchParams({
       oid: content.sfOid,
       retURL: window.location.href,
-      /* must exactly match a value in the Salesforce Lead Source picklist */
+      /* Sends the current page URL as the Salesforce LeadSource value. */
       lead_source: leadSource,
       page_url: pageUrl,
       first_name: String(data.get("first_name") ?? "").trim(),
@@ -379,13 +386,13 @@ export default function ContactForm() {
                   <input
                     type="hidden"
                     name="lead_source"
-                    value={content.leadSource || "Website"}
+                    value={currentPageUrl}
                     readOnly
                   />
                   <input
                     type="hidden"
                     name="page_url"
-                    value={typeof window !== "undefined" ? window.location.href : ""}
+                    value={currentPageUrl}
                     readOnly
                   />
 
