@@ -1,158 +1,3 @@
-
-User attachment
-User attachment
-THis should also comes from backend add heading in that also
-Worked for 23s
-
-Yes. The complete What We Build heading will now also be editable from WordPress Admin, just like the product cards.
-
-I've updated both complete files.
-1. Updated files
-
-Updated PHP file
-
-Admin settings, saving fields and GraphQL integration. Existing product links and Partners in Success code retained.
-PHP syntax validated
-
-Download updated codm-headless.php⁠
-
-Updated WhatWeBuild.tsx
-
-Fetches heading content dynamically from WordPress GraphQL.
-
-Download updated WhatWeBuild.tsx⁠
-2. New WordPress Admin setting
-
-Under What We Build → Section Heading, you'll get these fields:
-GitHub - fnpen/wordpress-modern-settings-page-boilerplate: The boilerplate of plugin or theme settings page using WordPress packages and make UI and UX close to WordPress and Gutenberg backend. · GitHub
-
-Backend field
-	
-
-Default content
-
-Eyebrow
-	
-
-What We Build
-
-Main Heading
-	
-
-Meet the products
-
-Highlighted Heading
-	
-
-we're building.
-
-Description
-	
-
-A full spectrum of AI capabilities...
-3. Implementation
-
-    Replace the previous updated PHP file with this version.
-
-    Replace WhatWeBuild.tsx with the new version.
-
-    Save the PHP file.
-
-    Open WordPress → What We Build → Section Heading.
-
-    Edit the heading and description and save.
-
-    Deploy your Next.js website.
-
-Result: Both the section heading and individual product cards will now be controlled from WordPress Admin. No need to edit React code whenever you want to change the heading.
-codm-headless-updated.phpCode
-WhatWeBuild.tsxCode
-User attachment
-Pasted text(20261211-093347).txtDocument
-Video should be cover only first screen
-Worked for 12s
-
-Understood. The Hero video should behave as a full-screen cover video, limited to the first screen of the website.
-
-The expected behavior:
-
-    Video covers the first viewport (100% screen width and height).
-
-    Video uses object-fit: cover, without stretching.
-
-    Video plays automatically, muted and loops.
-
-    Hero heading, logos and buttons remain visible above the video.
-
-    Scrolling down reveals the next sections normally.
-
-    Video must not continue behind the remaining website sections.
-
-Changes in Hero.tsx
-
-1. Replace the opening <section> class with:
-
-className="
-  relative
-  min-h-[calc(100svh-78px)]
-  overflow-hidden
-  bg-[var(--background)]
-  transition-colors
-  duration-500
-"
-
-2. Add this background video immediately after the opening section tag:
-
-{/* FULL SCREEN HERO VIDEO BACKGROUND */}
-<div
-  ref={heroMediaRef as Ref<HTMLDivElement>}
-  className="absolute inset-0 z-0 overflow-hidden"
->
-  {hero.videoUrl ? (
-    <video
-      className="absolute inset-0 h-full w-full object-cover"
-      src={hero.videoUrl}
-      autoPlay
-      muted
-      loop
-      playsInline
-      preload="auto"
-      poster={hero.featuredImage?.node?.sourceUrl || undefined}
-      aria-label="CODM Hero Background Video"
-    />
-  ) : hero.featuredImage?.node?.sourceUrl ? (
-    <img
-      src={hero.featuredImage.node.sourceUrl}
-      alt={hero.featuredImage.node.altText || "CODM Hero"}
-      className="absolute inset-0 h-full w-full object-cover"
-    />
-  ) : null}
-
-  {/* Overlay for text readability */}
-  <div className="absolute inset-0 bg-black/30" />
-</div>
-
-3. Change the main content wrapper:
-
-Replace:
-
-<div className="relative mx-auto px-5">
-
-With:
-
-<div className="relative z-10 mx-auto flex min-h-[calc(100svh-78px)] w-full flex-col justify-center px-5">
-
-4. Remove the old HERO MEDIA block entirely.
-
-Remove the existing block beginning with:
-
-{/* HERO MEDIA */}
-
-This is important because the video is now the background rather than a separate media panel below the heading.
-
-Result: The video covers only the first screen, while the rest of the website scrolls normally.
-
-Keep your existing codm-animations hooks and WordPress GraphQL integration.
 "use client";
 
 import { useEffect, useState } from "react";
@@ -756,7 +601,9 @@ export default function Hero() {
                     className="
                       codm-hero-dashboard-image
                       block
-                      h-auto
+                      h-[65vh]
+                      min-h-[360px]
+                      max-h-[650px]
                       w-full
                       object-cover
                     "
@@ -796,5 +643,3 @@ export default function Hero() {
     </section>
   );
 }
-
-
