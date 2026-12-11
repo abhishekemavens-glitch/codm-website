@@ -11,12 +11,19 @@ import { Reveal } from "@/components/Reveal";
    Contact Cards > Contact Form. The form posts straight to
    Salesforce Web-to-Lead (URL + org ID are set in WordPress).
 
+   LeadSource = the page URL the form was submitted from.
+   (Salesforce: Lead Source picklist must NOT be restricted,
+   otherwise the URL is rejected and the default is used.)
+
    Usage:  <ContactForm />
    Place at: components/ContactForm.tsx
    ========================================================= */
 
 const WORDPRESS_GRAPHQL_URL =
   "https://lightyellow-echidna-411021.hostingersite.com/graphql/";
+
+/* Salesforce picklist values are limited to 255 characters */
+const SF_PICKLIST_MAX = 255;
 
 type LinkRow = {
   icon: string | null;
@@ -105,12 +112,6 @@ function Req() {
 export default function ContactForm() {
   const [content, setContent] = useState<Content | null>(null);
   const [status, setStatus] = useState<Status>("idle");
-  const [currentPageUrl, setCurrentPageUrl] = useState("");
-
-  useEffect(() => {
-    // Capture the current page URL on the client after hydration.
-    setCurrentPageUrl(window.location.href);
-  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -192,16 +193,25 @@ export default function ContactForm() {
     const interested = String(data.get("interest") ?? "").trim();
     const message = String(data.get("message") ?? "").trim();
 
-    // LeadSource is intentionally populated with the page URL.
-    const pageUrl = String(data.get("page_url") ?? "").trim() || window.location.href;
-    const leadSource = String(data.get("lead_source") ?? "").trim() || pageUrl;
+    /* Page the visitor submitted from — read at submit time so it is
+       always the real, current URL (never empty, never stale). */
+    const pageUrl = window.location.href;
+
+    /* LeadSource = page URL (trimmed to Salesforce's 255-char limit) */
+    const leadSource = pageUrl.slice(0, SF_PICKLIST_MAX);
+
+    const descriptionParts = [
+      interested ? `Interested in: ${interested}` : "",
+      message,
+      /* Safety net: full URL always kept in the lead description */
+      `Page URL: ${pageUrl}`,
+    ].filter(Boolean);
 
     const body = new URLSearchParams({
       oid: content.sfOid,
-      retURL: window.location.href,
-      /* Sends the current page URL as the Salesforce LeadSource value. */
+      retURL: pageUrl,
+      /* Salesforce standard Web-to-Lead field for Lead Source */
       lead_source: leadSource,
-      page_url: pageUrl,
       first_name: String(data.get("first_name") ?? "").trim(),
       last_name: String(data.get("last_name") ?? "").trim(),
       email: String(data.get("email") ?? "").trim(),
@@ -209,9 +219,7 @@ export default function ContactForm() {
       /* Salesforce requires a Company on every lead */
       company:
         String(data.get("company") ?? "").trim() || "[Not provided]",
-      description: interested
-        ? `Interested in: ${interested}\n\n${message}`
-        : message,
+      description: descriptionParts.join("\n\n"),
     });
 
     try {
@@ -382,20 +390,6 @@ export default function ContactForm() {
                   className="relative mt-10"
                   noValidate={false}
                 >
-                  {/* Salesforce tracking fields */}
-                  <input
-                    type="hidden"
-                    name="lead_source"
-                    value={currentPageUrl}
-                    readOnly
-                  />
-                  <input
-                    type="hidden"
-                    name="page_url"
-                    value={currentPageUrl}
-                    readOnly
-                  />
-
                   <div className="grid gap-x-9 gap-y-8 sm:grid-cols-2">
                     <div>
                       <label htmlFor="cf-first" className={labelClass}>
