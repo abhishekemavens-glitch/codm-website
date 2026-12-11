@@ -186,11 +186,15 @@ export default function ContactForm() {
     const interested = String(data.get("interest") ?? "").trim();
     const message = String(data.get("message") ?? "").trim();
 
+    const leadSource = String(data.get("lead_source") ?? "").trim() || "Website";
+    const pageUrl = String(data.get("page_url") ?? "").trim() || window.location.href;
+
     const body = new URLSearchParams({
       oid: content.sfOid,
       retURL: window.location.href,
       /* must exactly match a value in the Salesforce Lead Source picklist */
-      lead_source: content.leadSource || "Website",
+      lead_source: leadSource,
+      page_url: pageUrl,
       first_name: String(data.get("first_name") ?? "").trim(),
       last_name: String(data.get("last_name") ?? "").trim(),
       email: String(data.get("email") ?? "").trim(),
@@ -371,6 +375,20 @@ export default function ContactForm() {
                   className="relative mt-10"
                   noValidate={false}
                 >
+                  {/* Salesforce tracking fields */}
+                  <input
+                    type="hidden"
+                    name="lead_source"
+                    value={content.leadSource || "Website"}
+                    readOnly
+                  />
+                  <input
+                    type="hidden"
+                    name="page_url"
+                    value={typeof window !== "undefined" ? window.location.href : ""}
+                    readOnly
+                  />
+
                   <div className="grid gap-x-9 gap-y-8 sm:grid-cols-2">
                     <div>
                       <label htmlFor="cf-first" className={labelClass}>
