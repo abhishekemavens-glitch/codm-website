@@ -8,8 +8,8 @@ import { Reveal } from "@/components/Reveal";
 /* =========================================================
    EXECUTIVE GUIDE
    Copy comes from WordPress (Executive Guides). The "Get the
-   guide" button opens a form; on submit, /api/guide-request
-   emails the PDF to the visitor and notifies the team.
+   guide" button opens a form that submits a Lead to Salesforce.
+   PDF delivery is handled separately by the CRM.
 
      <ExecutiveGuideSalesCloud serviceSlug="education-cloud" />
    Place at: components/ExecutiveGuideSalesCloud.tsx
@@ -17,6 +17,11 @@ import { Reveal } from "@/components/Reveal";
 
 const WORDPRESS_GRAPHQL_URL =
   "https://lightyellow-echidna-411021.hostingersite.com/graphql/";
+
+type SalesforceConfig = {
+  sfUrl: string | null;
+  sfOid: string | null;
+};
 
 type ExecutiveGuide = {
   databaseId: number;
@@ -92,10 +97,12 @@ const splitSlugs = (value: string | null | undefined) =>
    ========================================================= */
 
 function GuideRequestModal({
-  guideId,
+  guide,
+  salesforce,
   onClose,
 }: {
-  guideId: number;
+  guide: ExecutiveGuide;
+  salesforce: SalesforceConfig | null;
   onClose: () => void;
 }) {
   const [status, setStatus] = useState<
@@ -124,35 +131,60 @@ function GuideRequestModal({
 
     const form = new FormData(e.currentTarget);
 
+    // Honeypot: ignore automated submissions without sending a Lead.
+    if (String(form.get("website") ?? "").trim() !== "") {
+      setStatus("success");
+      return;
+    }
+
+    if (!salesforce?.sfUrl || !salesforce?.sfOid) {
+      setErrorMessage(
+        "The form is not configured yet. Please try again later or contact us directly."
+      );
+      setStatus("error");
+      return;
+    }
+
+    const pageUrl = window.location.href;
+    const guideName =
+      guide.cardTitle ||
+      [guide.headingLine1, guide.headingLine2].filter(Boolean).join(" ") ||
+      "Executive Guide";
+
+    const description = [
+      `Executive Guide requested: ${guideName}`,
+      `Executive Guide ID: ${guide.databaseId}`,
+      `Page URL: ${pageUrl}`,
+    ].join("\n\n");
+
+    const body = new URLSearchParams({
+      oid: salesforce.sfOid,
+      retURL: pageUrl,
+      lead_source: pageUrl.slice(0, 255),
+      first_name: String(form.get("firstName") ?? "").trim(),
+      last_name: String(form.get("lastName") ?? "").trim(),
+      email: String(form.get("email") ?? "").trim(),
+      phone: String(form.get("phone") ?? "").trim(),
+      company: "[Not provided]",
+      description,
+    });
+
     setStatus("sending");
     setErrorMessage("");
 
     try {
-      const res = await fetch("/api/guide-request", {
+      // Salesforce Web-to-Lead uses an opaque response (no-cors).
+      // PDF delivery is handled separately by the CRM automation.
+      await fetch(salesforce.sfUrl, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          guideId,
-          firstName: String(form.get("firstName") ?? "").trim(),
-          lastName: String(form.get("lastName") ?? "").trim(),
-          email: String(form.get("email") ?? "").trim(),
-          phone: String(form.get("phone") ?? "").trim(),
-          website: String(form.get("website") ?? ""), // honeypot
-        }),
+        mode: "no-cors",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body,
       });
 
-      const data = await res.json().catch(() => ({}));
-
-      if (!res.ok) {
-        setErrorMessage(
-          data?.message || "Something went wrong. Please try again."
-        );
-        setStatus("error");
-        return;
-      }
-
       setStatus("success");
-    } catch {
+    } catch (error) {
+      console.error("Executive Guide Salesforce submission failed:", error);
       setErrorMessage("Network error. Please try again.");
       setStatus("error");
     }
@@ -207,8 +239,8 @@ function GuideRequestModal({
                 Check your inbox
               </h3>
               <p className="mt-3 text-[15px] leading-[1.6] text-[#5b5f73] dark:text-[#a3a8c3]">
-                We have emailed the guide to you. If you can&apos;t see it
-                within a few minutes, please check your spam folder.
+                Your request has been submitted successfully. Please check your
+                inbox for the guide from our team.
               </p>
               <button
                 type="button"
@@ -350,6 +382,7 @@ export default function ExecutiveGuideSalesCloud({
   slug?: string;
 }) {
   const [guide, setGuide] = useState<ExecutiveGuide | null>(null);
+  const [salesforce, setSalesforce] = useState<SalesforceConfig | null>(null);
   const [formOpen, setFormOpen] = useState(false);
 
   useEffect(() => {
@@ -368,6 +401,10 @@ export default function ExecutiveGuideSalesCloud({
                       executiveGuide(id: $slug, idType: SLUG) {
                         ${GUIDE_FIELDS}
                       }
+                      contactForm {
+                        sfUrl
+                        sfOid
+                      }
                     }
                   `,
                   variables: { slug },
@@ -375,6 +412,10 @@ export default function ExecutiveGuideSalesCloud({
               : {
                   query: `
                     query GetExecutiveGuides {
+                      contactForm {
+                        sfUrl
+                        sfOid
+                      }
                       executiveGuides(
                         first: 100
                         where: {
@@ -402,6 +443,8 @@ export default function ExecutiveGuideSalesCloud({
         }
 
         if (!cancelled) {
+          setSalesforce(result.data?.contactForm ?? null);
+
           if (slug) {
             setGuide(result.data?.executiveGuide ?? null);
           } else {
@@ -562,7 +605,8 @@ export default function ExecutiveGuideSalesCloud({
 
       {formOpen && (
         <GuideRequestModal
-          guideId={guide.databaseId}
+          guide={guide}
+          salesforce={salesforce}
           onClose={() => setFormOpen(false)}
         />
       )}
