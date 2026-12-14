@@ -15259,15 +15259,14 @@ html[data-theme="dark"] .case-studies-pagination button:not(:disabled):not(.acti
 }
 
 .codm-loading-text {
-  margin-top: 8px;
-  font-size: 20px;
-  line-height: 30px;
-  transform: translateY(22px);
+  font-size: 20px !important;
+  line-height: 30px !important;
+  transform: translateY(22px) !important;
   color: #6b7388 !important;
   font-family: Inter, sans-serif !important;
   font-weight: 400 !important;
-  letter-spacing: normal;
-  text-transform: none;
+  letter-spacing: normal !important;
+  text-transform: none !important;
 }
 
 	
