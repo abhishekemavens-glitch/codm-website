@@ -557,6 +557,8 @@ export default function KeyCapabilities({
 
                 {/* =================================================
                     IMAGE
+                    (no background colour, no padding, no glow:
+                    the picture sits directly on the card)
                 ================================================= */}
 
                 <div
@@ -564,7 +566,7 @@ export default function KeyCapabilities({
                   style={imageWrapperStyle}
                   className="order-1 p-4 md:p-5 lg:order-2 lg:p-5"
                 >
-                  <div className="codm-capability-image-container relative aspect-[1.2/1] overflow-hidden rounded-[18px] bg-[#f5f3ff] dark:bg-[#111326]">
+                  <div className="codm-capability-image-container relative aspect-[1.2/1] overflow-hidden rounded-[18px]">
 
                     {active.featuredImage?.node
                       ?.sourceUrl && (
@@ -579,7 +581,7 @@ export default function KeyCapabilities({
                             .node.altText ||
                           active.title
                         }
-                        className="codm-capability-image relative z-10 h-full w-full object-contain p-5 opacity-100 md:p-8"
+                        className="codm-capability-image relative z-10 h-full w-full object-contain opacity-100"
                         style={{
                           opacity: 1,
                           filter: "none",
@@ -792,7 +794,7 @@ export default function KeyCapabilities({
 
         .codm-capability-image-container:hover {
           transform: scale(0.985);
-          box-shadow: 0 25px 60px rgba(114, 92, 255, 0.18);
+          box-shadow: none;
           animation-play-state: paused;
         }
 
