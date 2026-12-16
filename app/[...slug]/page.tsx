@@ -725,6 +725,7 @@ export async function generateMetadata({
       uri: `/${slug.join("/")}/`,
       fallbackTitle: `${fallbackPage.title} | CODM`,
       seo: fallbackPage.seo,
+      image: fallbackPage.featuredImage?.node?.sourceUrl,
     });
   }
 
@@ -737,6 +738,7 @@ export async function generateMetadata({
         uri: `/${slug.join("/")}/`,
         fallbackTitle: `${service.title} | CODM`,
         seo: service.seo,
+        image: service.featuredImage?.node?.sourceUrl,
       });
     }
   }
@@ -755,6 +757,7 @@ export async function generateMetadata({
       uri: `/${slug.join("/")}/`,
       fallbackTitle: `${post.title} | CODM`,
       seo: post.seo,
+      image: post.featuredImage?.node?.sourceUrl,
       type: "article",
     });
   }
@@ -775,6 +778,7 @@ export async function generateMetadata({
         uri: `/${slug.join("/")}/`,
         fallbackTitle: `${caseStudy.title} | CODM`,
         seo: caseStudy.seo,
+        image: caseStudy.featuredImage?.node?.sourceUrl,
         type: "article",
       });
     }
