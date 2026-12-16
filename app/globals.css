@@ -15270,3 +15270,10 @@ html[data-theme="dark"] .case-studies-pagination button:not(:disabled):not(.acti
 }
 
 	
+
+
+	
+/* Scroll position for pagination */
+.blog-grid-header {
+    scroll-margin-top: 100px;
+}
