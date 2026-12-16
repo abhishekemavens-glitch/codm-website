@@ -42,25 +42,18 @@ async function wpFetch<T>(
     });
 
     if (!response.ok) {
-      console.error(
-        "WordPress HTTP error:",
-        response.status
-      );
+      console.error("WordPress HTTP error:", response.status);
       return null;
     }
 
     const result = await response.json();
 
     if (result.errors) {
-      console.error(
-        "WordPress GraphQL error:",
-        result.errors
-      );
+      console.error("WordPress GraphQL error:", result.errors);
       return null;
     }
 
     return result?.data ?? null;
-
   } catch (error) {
     console.error("WordPress request failed:", error);
     return null;
@@ -68,7 +61,7 @@ async function wpFetch<T>(
 }
 
 /* =========================================================
-   GET PRODUCT PAGE FROM WORDPRESS
+   PRODUCT PAGE TYPES
 ========================================================= */
 
 type ProductPageResponse = {
@@ -78,105 +71,92 @@ type ProductPageResponse = {
   featuredImage?: string;
 };
 
+/* =========================================================
+   GET PRODUCT PAGE FROM WORDPRESS
+========================================================= */
+
 async function getProductPage(
   slug: string
 ): Promise<ProductPageResponse | null> {
-  try {
-    const data = await wpFetch<{
-      productPage: {
-        title: string;
-        productPageData: string | null;
-
-        featuredImage?: {
-          node?: {
-            sourceUrl?: string | null;
-          } | null;
-        } | null;
-
-        seo?: YoastSEO | null;
-      } | null;
-    }>(
-      `
-        query GetProductPage($slug: ID!) {
-          productPage(id: $slug, idType: SLUG) {
+  const response = await wpFetch<{
+    productPage: {
+      title: string;
+      productPageData: string | null;
+      seo?: YoastSEO | null;
+    } | null;
+  }>(
+    `
+      query GetProductPage($slug: ID!) {
+        productPage(id: $slug, idType: SLUG) {
+          title
+          productPageData
+          seo {
             title
-
-            productPageData
-
-            featuredImage {
-              node {
-                sourceUrl
-              }
-            }
-
-            seo {
-              title
-              metaDesc
-            }
+            metaDesc
           }
         }
-      `,
-      {
-        slug,
       }
-    );
-
-    const node = data?.productPage;
-
-    if (!node?.productPageData) {
-      return null;
-    }
-
-    /* Featured image from WordPress */
-    const imageUrl =
-      node.featuredImage?.node?.sourceUrl;
-
-    const featuredImage =
-      typeof imageUrl === "string" &&
-      imageUrl.startsWith("https://")
-        ? imageUrl
-        : undefined;
-
-    console.log("Product SEO image:", {
+    `,
+    {
       slug,
-      featuredImage,
-    });
-
-    /* Parse product page content */
-    let productData: ProductPageData;
-
-    try {
-      productData = JSON.parse(
-        node.productPageData
-      ) as ProductPageData;
-
-    } catch (error) {
-      console.error(
-        "Product page JSON parsing failed:",
-        error
-      );
-
-      return null;
     }
+  );
 
-    return {
-      title: node.title.replace(/&amp;/g, "&"),
+  const node = response?.productPage;
 
-      data: productData,
+  if (!node?.productPageData) {
+    console.error("Product page data missing:", slug);
+    return null;
+  }
 
-      seo: node.seo,
+  /* Parse product page content */
 
-      featuredImage,
-    };
+  let productData: ProductPageData;
 
+  try {
+    productData = JSON.parse(
+      node.productPageData
+    ) as ProductPageData;
   } catch (error) {
-    console.error(
-      "Failed to load product page:",
-      error
-    );
+    console.error("Product page JSON parsing failed:", {
+      slug,
+      error,
+    });
 
     return null;
   }
+
+  /* Extract hero image for social sharing */
+
+  const heroImage = (
+    productData as ProductPageData & {
+      hero?: {
+        image?: {
+          light?: string;
+          dark?: string;
+        };
+      };
+    }
+  ).hero?.image?.light;
+
+  const featuredImage =
+    typeof heroImage === "string" &&
+    heroImage.startsWith("https://")
+      ? heroImage
+      : undefined;
+
+  console.log("Product page loaded:", {
+    slug,
+    title: node.title,
+    featuredImage,
+  });
+
+  return {
+    title: node.title.replace(/&amp;/g, "&"),
+    data: productData,
+    seo: node.seo,
+    featuredImage,
+  };
 }
 
 /* =========================================================
@@ -184,7 +164,7 @@ async function getProductPage(
 ========================================================= */
 
 export async function generateStaticParams() {
-  const data = await wpFetch<{
+  const response = await wpFetch<{
     productPages: {
       nodes: {
         slug: string | null;
@@ -202,12 +182,11 @@ export async function generateStaticParams() {
     `
   );
 
-  return (data?.productPages?.nodes ?? [])
+  return (response?.productPages?.nodes ?? [])
     .map((node) => node.slug)
     .filter(
       (slug): slug is string =>
-        typeof slug === "string" &&
-        slug.length > 0
+        typeof slug === "string" && slug.length > 0
     )
     .map((slug) => ({
       slug,
@@ -225,7 +204,6 @@ export async function generateMetadata({
     slug: string;
   }>;
 }): Promise<Metadata> {
-
   const { slug } = await params;
 
   const productPage = await getProductPage(slug);
@@ -240,20 +218,10 @@ export async function generateMetadata({
     };
   }
 
-  console.log("Generating product metadata:", {
-    slug,
-    title: productPage.title,
-    featuredImage: productPage.featuredImage,
-  });
-
   return buildWordPressMetadata({
     uri: `/products/${slug}/`,
-
-    fallbackTitle:
-      `${productPage.title} | CODM`,
-
+    fallbackTitle: `${productPage.title} | CODM`,
     seo: productPage.seo,
-
     image: productPage.featuredImage,
   });
 }
@@ -269,7 +237,6 @@ export default async function ProductDetailPage({
     slug: string;
   }>;
 }) {
-
   const { slug } = await params;
 
   const productPage = await getProductPage(slug);
@@ -282,21 +249,14 @@ export default async function ProductDetailPage({
 
   return (
     <PageShell>
-
-      {/* PRODUCT PAGE CONTENT */}
-
       <ProductPage
         title={productPage.title}
         data={productPage.data}
       />
 
-      {/* BUILT FOR EVERY INDUSTRY */}
-
       <BuiltForEveryIndustry
         enabled={shared?.showIndustries === true}
       />
-
-      {/* LATEST BLOGS */}
 
       {shared?.showBlogs && (
         <div className="relative z-10">
@@ -304,14 +264,11 @@ export default async function ProductDetailPage({
         </div>
       )}
 
-      {/* CONTACT CTA */}
-
       {shared?.showCta && (
         <div className="relative z-10">
           <ContactCTA />
         </div>
       )}
-
     </PageShell>
   );
 }
