@@ -1,32 +1,22 @@
 
 import type { Metadata } from "next";
 
-/* =========================================================
-   WEBSITE CONFIGURATION
-========================================================= */
-
 const FRONTEND_URL = (
   process.env.NEXT_PUBLIC_SITE_URL ||
   "https://codm-frontend.vercel.app"
 ).replace(/\/+$/, "");
 
-// Default image stored inside public/
+const WORDPRESS_HOST =
+  "lightyellow-echidna-411021.hostingersite.com";
+
 const DEFAULT_IMAGE = "/og-image.jpg";
 
 const SITE_NAME = "CODM Software Limited";
-
-/* =========================================================
-   YOAST SEO TYPE
-========================================================= */
 
 export type YoastSEO = {
   title?: string | null;
   metaDesc?: string | null;
 };
-
-/* =========================================================
-   SEO OPTIONS
-========================================================= */
 
 type SEOOptions = {
   uri: string;
@@ -37,25 +27,55 @@ type SEOOptions = {
   image?: string | null;
 };
 
-/* =========================================================
-   IMAGE URL HELPER
-========================================================= */
+/* =========================================
+   GET SOCIAL SHARING IMAGE
+========================================= */
 
-function getAbsoluteImageUrl(
+function getSocialImageUrl(
   image?: string | null
 ): string {
-  const imageUrl = image?.trim() || DEFAULT_IMAGE;
-
   try {
-    return new URL(imageUrl, `${FRONTEND_URL}/`).toString();
-  } catch {
-    return new URL(DEFAULT_IMAGE, `${FRONTEND_URL}/`).toString();
+    const imageUrl = new URL(
+      image || DEFAULT_IMAGE,
+      `${FRONTEND_URL}/`
+    );
+
+    // Automatically convert WordPress WebP images.
+    if (
+      imageUrl.hostname === WORDPRESS_HOST &&
+      imageUrl.pathname
+        .toLowerCase()
+        .endsWith(".webp")
+    ) {
+      const apiUrl = new URL(
+        "/api/og-image",
+        `${FRONTEND_URL}/`
+      );
+
+      apiUrl.searchParams.set(
+        "src",
+        imageUrl.toString()
+      );
+
+      return apiUrl.toString();
+    }
+
+    // JPG, PNG and other images remain unchanged.
+    return imageUrl.toString();
+
+  } catch (error) {
+    console.error("Social image URL error:", error);
+
+    return new URL(
+      DEFAULT_IMAGE,
+      `${FRONTEND_URL}/`
+    ).toString();
   }
 }
 
-/* =========================================================
+/* =========================================
    BUILD WORDPRESS METADATA
-========================================================= */
+========================================= */
 
 export function buildWordPressMetadata({
   uri,
@@ -66,53 +86,39 @@ export function buildWordPressMetadata({
   image,
 }: SEOOptions): Metadata {
 
-  // Yoast SEO title
   const title =
     seo?.title?.trim() || fallbackTitle;
 
-  // Yoast SEO description
   const description =
     seo?.metaDesc?.trim() ||
     fallbackDescription?.trim() ||
     undefined;
 
-  // Correct canonical URL
-  const canonicalUrl =
-    new URL(uri, `${FRONTEND_URL}/`).toString();
+  const canonicalUrl = new URL(
+    uri,
+    `${FRONTEND_URL}/`
+  ).toString();
 
-  // Absolute featured image URL
-  const imageUrl =
-    getAbsoluteImageUrl(image);
+  const imageUrl = getSocialImageUrl(image);
 
   return {
     metadataBase: new URL(`${FRONTEND_URL}/`),
 
     title,
 
-    ...(description
-      ? { description }
-      : {}),
+    ...(description ? { description } : {}),
 
     alternates: {
       canonical: canonicalUrl,
     },
 
-    /* =========================================
-       OPEN GRAPH - WHATSAPP / FACEBOOK / LINKEDIN
-    ========================================= */
-
     openGraph: {
       type,
-
       url: canonicalUrl,
-
       siteName: SITE_NAME,
-
       title,
 
-      ...(description
-        ? { description }
-        : {}),
+      ...(description ? { description } : {}),
 
       images: [
         {
@@ -124,18 +130,11 @@ export function buildWordPressMetadata({
       ],
     },
 
-    /* =========================================
-       TWITTER / X PREVIEW
-    ========================================= */
-
     twitter: {
       card: "summary_large_image",
-
       title,
 
-      ...(description
-        ? { description }
-        : {}),
+      ...(description ? { description } : {}),
 
       images: [
         {
@@ -145,10 +144,6 @@ export function buildWordPressMetadata({
       ],
     },
 
-    /* =========================================
-       ROBOTS
-    ========================================= */
-
     robots: {
       index: true,
       follow: true,
@@ -156,9 +151,9 @@ export function buildWordPressMetadata({
   };
 }
 
-/* =========================================================
+/* =========================================
    PAGE SEO FROM WORDPRESS YOAST
-========================================================= */
+========================================= */
 
 export async function getWordPressSEO(
   uri: string = "/"
@@ -169,7 +164,6 @@ export async function getWordPressSEO(
     "https://lightyellow-echidna-411021.hostingersite.com/graphql/";
 
   try {
-
     const response = await fetch(
       WORDPRESS_GRAPHQL_URL,
       {
@@ -198,10 +192,7 @@ export async function getWordPressSEO(
               }
             }
           `,
-
-          variables: {
-            uri,
-          },
+          variables: { uri },
         }),
 
         next: {
@@ -219,15 +210,12 @@ export async function getWordPressSEO(
     const result = await response.json();
 
     if (result.errors) {
-      throw new Error(
-        "WordPress GraphQL SEO error"
-      );
+      throw new Error("WordPress GraphQL error");
     }
 
     const page = result?.data?.pageBy;
 
     return buildWordPressMetadata({
-
       uri,
 
       fallbackTitle: page?.title
@@ -236,13 +224,10 @@ export async function getWordPressSEO(
 
       seo: page?.seo,
 
-      image:
-        page?.featuredImage?.node?.sourceUrl,
-
+      image: page?.featuredImage?.node?.sourceUrl,
     });
 
   } catch (error) {
-
     console.error(
       "WordPress SEO fetch failed:",
       error
