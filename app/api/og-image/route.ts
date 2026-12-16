@@ -25,7 +25,7 @@ export async function GET(request: Request) {
       imageUrl.protocol !== "https:" ||
       imageUrl.hostname !== ALLOWED_HOST ||
       !imageUrl.pathname.startsWith("/wp-content/uploads/") ||
-      !imageUrl.pathname.toLowerCase().endsWith(".webp")
+      !/\.(webp|gif)$/i.test(imageUrl.pathname)
     ) {
       return new Response("Invalid image URL", {
         status: 400,
@@ -46,11 +46,12 @@ export async function GET(request: Request) {
 
     const contentType = response.headers.get("content-type") || "";
 
-    if (!contentType.toLowerCase().startsWith("image/webp")) {
-      return new Response("Source is not a WebP image", {
-        status: 415,
-      });
-    }
+    const isWebP = contentType.toLowerCase().startsWith("image/webp");
+const isGIF = contentType.toLowerCase().startsWith("image/gif");
+
+if (!isWebP && !isGIF) {
+  return new Response("Source must be WebP or GIF", { status: 415 });
+}
 
     const declaredSize = Number(
       response.headers.get("content-length") || 0
