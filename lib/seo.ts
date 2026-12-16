@@ -1,9 +1,11 @@
-
 import type { Metadata } from "next";
 
 const FRONTEND_URL =
   process.env.NEXT_PUBLIC_SITE_URL ||
   "https://codmsoftware.co.uk";
+
+// Used when a page has no featured image. Put this file in public/
+const DEFAULT_IMAGE = "/og-image.jpg";
 
 export type YoastSEO = {
   title?: string | null;
@@ -16,6 +18,7 @@ type SEOOptions = {
   seo?: YoastSEO | null;
   fallbackDescription?: string | null;
   type?: "website" | "article";
+  image?: string | null;
 };
 
 export function buildWordPressMetadata({
@@ -24,6 +27,7 @@ export function buildWordPressMetadata({
   seo,
   fallbackDescription,
   type = "website",
+  image,
 }: SEOOptions): Metadata {
   const title = seo?.title?.trim() || fallbackTitle;
 
@@ -47,9 +51,11 @@ export function buildWordPressMetadata({
       siteName: "CODM Software Limited",
       title,
       ...(description ? { description } : {}),
+      images: [image || DEFAULT_IMAGE],
     },
     twitter: {
-      card: "summary",
+      card: "summary_large_image",
+      images: [image || DEFAULT_IMAGE],
       title,
       ...(description ? { description } : {}),
     },
@@ -60,7 +66,7 @@ export function buildWordPressMetadata({
   };
 }
 
-/* Homepage SEO from WordPress Yoast */
+/* Page SEO from WordPress Yoast */
 export async function getWordPressSEO(
   uri: string = "/"
 ): Promise<Metadata> {
@@ -79,6 +85,11 @@ export async function getWordPressSEO(
           query GetHomepageSEO($uri: String!) {
             pageBy(uri: $uri) {
               title
+              featuredImage {
+                node {
+                  sourceUrl
+                }
+              }
               seo {
                 title
                 metaDesc
@@ -104,6 +115,7 @@ export async function getWordPressSEO(
         ? `${page.title} | CODM`
         : "CODM Software Limited",
       seo: page?.seo,
+      image: page?.featuredImage?.node?.sourceUrl,
     });
   } catch (error) {
     console.error("Homepage SEO fetch failed:", error);
