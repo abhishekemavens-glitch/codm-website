@@ -40,9 +40,11 @@ function getSocialImageUrl(
       `${FRONTEND_URL}/`
     );
 
-    // Automatically convert WordPress WebP images.
-    if (
+    // Automatically convert WordPress WebP and GIF images.
+if (
+  imageUrl.protocol === "https:" &&
   imageUrl.hostname === WORDPRESS_HOST &&
+  imageUrl.pathname.startsWith("/wp-content/uploads/") &&
   /\.(webp|gif)$/i.test(imageUrl.pathname)
 ) {
       const apiUrl = new URL(
