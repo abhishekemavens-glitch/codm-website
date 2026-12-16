@@ -1,6 +1,7 @@
+
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
- 
+
 import {
   buildWordPressMetadata,
   type YoastSEO,
@@ -17,6 +18,10 @@ import BuiltForEveryIndustry from "@/components/BuiltForEveryIndustry";
 const WORDPRESS_GRAPHQL_URL =
   "https://lightyellow-echidna-411021.hostingersite.com/graphql/";
 
+/* =========================================================
+   WORDPRESS GRAPHQL FETCH
+========================================================= */
+
 async function wpFetch<T>(
   query: string,
   variables?: Record<string, unknown>
@@ -24,13 +29,16 @@ async function wpFetch<T>(
   try {
     const response = await fetch(WORDPRESS_GRAPHQL_URL, {
       method: "POST",
+
       headers: {
         "Content-Type": "application/json",
       },
+
       body: JSON.stringify({
         query,
         variables,
       }),
+
       next: {
         revalidate: 60,
       },
@@ -41,6 +49,7 @@ async function wpFetch<T>(
         "WordPress HTTP error:",
         response.status
       );
+
       return null;
     }
 
@@ -51,15 +60,18 @@ async function wpFetch<T>(
         "WordPress GraphQL error:",
         result.errors
       );
+
       return null;
     }
 
     return result?.data ?? null;
+
   } catch (error) {
     console.error(
       "WordPress request failed:",
       error
     );
+
     return null;
   }
 }
@@ -87,7 +99,9 @@ async function getProductPage(
         query GetProductPage($slug: ID!) {
           productPage(id: $slug, idType: SLUG) {
             title
+
             productPageData
+
             seo {
               title
               metaDesc
@@ -108,17 +122,76 @@ async function getProductPage(
 
     return {
       title: node.title.replace(/&amp;/g, "&"),
+
       data: JSON.parse(
         node.productPageData
       ) as ProductPageData,
+
       seo: node.seo,
     };
+
   } catch (error) {
     console.error(
       "Failed to load product page:",
       error
     );
+
     return null;
+  }
+}
+
+/* =========================================================
+   GET PRODUCT FEATURED IMAGE
+========================================================= */
+
+async function getProductFeaturedImage(
+  slug: string
+): Promise<string | undefined> {
+  try {
+    const media = await wpFetch<{
+      productPage: {
+        featuredImage?: {
+          node?: {
+            sourceUrl?: string | null;
+          } | null;
+        } | null;
+      } | null;
+    }>(
+      `
+        query GetProductImage($slug: ID!) {
+          productPage(id: $slug, idType: SLUG) {
+            featuredImage {
+              node {
+                sourceUrl
+              }
+            }
+          }
+        }
+      `,
+      {
+        slug,
+      }
+    );
+
+    const imageUrl =
+      media?.productPage?.featuredImage?.node?.sourceUrl;
+
+    if (
+      typeof imageUrl === "string" &&
+      imageUrl.startsWith("https://")
+    ) {
+      return imageUrl;
+    }
+
+    return undefined;
+
+  } catch (error) {
+    console.error(
+      "Failed to load product featured image:",
+      error
+    );
+
+    return undefined;
   }
 }
 
@@ -158,7 +231,7 @@ export async function generateStaticParams() {
 }
 
 /* =========================================================
-   YOAST SEO METADATA
+   YOAST SEO + OPEN GRAPH METADATA
 ========================================================= */
 
 export async function generateMetadata({
@@ -168,6 +241,7 @@ export async function generateMetadata({
     slug: string;
   }>;
 }): Promise<Metadata> {
+
   const { slug } = await params;
 
   const productPage = await getProductPage(slug);
@@ -175,34 +249,36 @@ export async function generateMetadata({
   if (!productPage) {
     return {
       title: "Product not found | CODM",
+
+      robots: {
+        index: false,
+        follow: false,
+      },
     };
   }
 
-  // Separate query, so an image problem can never break the page itself
-  const media = await wpFetch<{
-    productPage: {
-      featuredImage?: { node?: { sourceUrl?: string | null } | null } | null;
-    } | null;
-  }>(
-    `
-      query GetProductImage($slug: ID!) {
-        productPage(id: $slug, idType: SLUG) {
-          featuredImage {
-            node {
-              sourceUrl
-            }
-          }
-        }
-      }
-    `,
-    { slug }
-  );
+  /*
+   * Fetch featured image independently.
+   * Image failure will not affect product page content.
+   */
+
+  const featuredImage =
+    await getProductFeaturedImage(slug);
+
+  /*
+   * Generate SEO metadata using WordPress Yoast data.
+   * The featured image is passed to the shared SEO helper.
+   */
 
   return buildWordPressMetadata({
-    image: media?.productPage?.featuredImage?.node?.sourceUrl,
     uri: `/products/${slug}/`,
-    fallbackTitle: `${productPage.title} | CODM`,
+
+    fallbackTitle:
+      `${productPage.title} | CODM`,
+
     seo: productPage.seo,
+
+    image: featuredImage,
   });
 }
 
@@ -217,6 +293,7 @@ export default async function ProductDetailPage({
     slug: string;
   }>;
 }) {
+
   const { slug } = await params;
 
   const productPage = await getProductPage(slug);
@@ -229,29 +306,36 @@ export default async function ProductDetailPage({
 
   return (
     <PageShell>
+
+      {/* PRODUCT PAGE CONTENT */}
+
       <ProductPage
         title={productPage.title}
         data={productPage.data}
       />
 
-      {/* WordPress-managed section */}
-<BuiltForEveryIndustry
-  enabled={shared?.showIndustries === true}
-/>
+      {/* BUILT FOR EVERY INDUSTRY */}
 
-      {/* Latest Blogs */}
+      <BuiltForEveryIndustry
+        enabled={shared?.showIndustries === true}
+      />
+
+      {/* LATEST BLOGS */}
+
       {shared?.showBlogs && (
         <div className="relative z-10">
           <LatestBlogs />
         </div>
       )}
 
-      {/* Contact CTA */}
+      {/* CONTACT CTA */}
+
       {shared?.showCta && (
         <div className="relative z-10">
           <ContactCTA />
         </div>
       )}
+
     </PageShell>
   );
 }
