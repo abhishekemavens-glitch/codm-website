@@ -42,11 +42,9 @@ function getSocialImageUrl(
 
     // Automatically convert WordPress WebP images.
     if (
-      imageUrl.hostname === WORDPRESS_HOST &&
-      imageUrl.pathname
-        .toLowerCase()
-        .endsWith(".webp")
-    ) {
+  imageUrl.hostname === WORDPRESS_HOST &&
+  /\.(webp|gif)$/i.test(imageUrl.pathname)
+) {
       const apiUrl = new URL(
         "/api/og-image",
         `${FRONTEND_URL}/`
