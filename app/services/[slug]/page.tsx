@@ -1,3 +1,4 @@
+
 import { notFound } from "next/navigation";
 import { buildWordPressMetadata, type YoastSEO } from "@/lib/seo";
 
@@ -15,7 +16,7 @@ const WORDPRESS_GRAPHQL_URL =
 /* =========================================================
    SERVICE PAGE DATA
 ========================================================= */
- 
+
 type ServicePageData = {
   databaseId: number;
   title: string;
@@ -28,13 +29,13 @@ type ServicePageData = {
     headline: string | null;
     description: string | null;
 
-   primaryLabel: string | null;
-primaryUrl: string | null;
-primaryNewTab: boolean | null;
+    primaryLabel: string | null;
+    primaryUrl: string | null;
+    primaryNewTab: boolean | null;
 
-secondaryLabel: string | null;
-secondaryUrl: string | null;
-secondaryNewTab: boolean | null;
+    secondaryLabel: string | null;
+    secondaryUrl: string | null;
+    secondaryNewTab: boolean | null;
   } | null;
 
   /* FEATURED IMAGE */
@@ -94,25 +95,25 @@ async function getServicePage(
           query GetServicePage {
             servicePages(first: 50) {
               nodes {
-  databaseId
-  title
-  slug
+                databaseId
+                title
+                slug
 
-  seo {
-    title
-    metaDesc
-  }
+                seo {
+                  title
+                  metaDesc
+                }
 
                 serviceHero {
                   eyebrow
                   headline
                   description
                   primaryLabel
-primaryUrl
-primaryNewTab
-secondaryLabel
-secondaryUrl
-secondaryNewTab
+                  primaryUrl
+                  primaryNewTab
+                  secondaryLabel
+                  secondaryUrl
+                  secondaryNewTab
                 }
 
                 featuredImage {
@@ -213,7 +214,7 @@ secondaryNewTab
 }
 
 /* =========================================================
-   PAGE
+   SEO METADATA
 ========================================================= */
 
 export async function generateMetadata({
@@ -233,13 +234,22 @@ export async function generateMetadata({
     };
   }
 
+  const featuredImage =
+    servicePage.featuredImage?.node?.sourceUrl;
+
   return buildWordPressMetadata({
     uri: `/services/${slug}/`,
     fallbackTitle: `${servicePage.title} | CODM`,
     seo: servicePage.seo,
-    fallbackDescription: servicePage.serviceHero?.description,
+    fallbackDescription:
+      servicePage.serviceHero?.description,
+    image: featuredImage,
   });
 }
+
+/* =========================================================
+   SERVICE PAGE
+========================================================= */
 
 export default async function ServicePage({
   params,
@@ -307,375 +317,431 @@ export default async function ServicePage({
   ======================================================= */
 
   return (
-  <main className="service-page">
+    <main className="service-page">
 
-    {/* =================================================
-        HERO
-        Same structure/alignment as Insights hero
-        Breadcrumb is INSIDE the left content column
-        ================================================= */}
+      {/* =================================================
+          HERO
+          ================================================= */}
 
-    <section className="codm-hero-section relative overflow-hidden">
+      <section className="codm-hero-section relative overflow-hidden">
 
-      <div
-        className="
-          mx-auto
-          grid
-          max-w-[1240px]
-          items-center
-          gap-12
-          px-6
-          pb-20
-          pt-[150px]
-          min-h-[620px]
-          lg:grid-cols-2
-        "
-      >
+        <div
+          className="
+            mx-auto
+            grid
+            max-w-[1240px]
+            items-center
+            gap-12
+            px-6
+            pb-20
+            pt-[150px]
+            min-h-[620px]
+            lg:grid-cols-2
+          "
+        >
 
-        {/* =================================================
-            LEFT COLUMN
-            Breadcrumb + Heading + Description + Buttons
-            ================================================= */}
+          {/* LEFT COLUMN */}
 
-        <div>
+          <div>
 
-          {/* ================= BREADCRUMB ================= */}
+            {/* BREADCRUMB */}
 
-          <nav
-            aria-label="Breadcrumb"
-            className="
-              flex
-              items-center
-              gap-2
-              text-[16px]
-            "
-          >
-
-            <a
-              href="/"
+            <nav
+              aria-label="Breadcrumb"
               className="
-                codm-hero-breadcrumb-link
-                transition-colors
-              "
-            >
-              Home
-            </a>
-
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              className="codm-hero-chevron"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="m9 18 6-6-6-6" />
-            </svg>
-
-           <span className="text-[var(--foreground)]">
-  Services
-</span>
-
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              className="codm-hero-chevron"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="m9 18 6-6-6-6" />
-            </svg>
-
-            <span
-              aria-current="page"
-              className="text-[#8b6cf6]"
-            >
-              {serviceTitle}
-            </span>
-
-          </nav>
-
-
-          {/* ================= EYEBROW ================= */}
-
-          {heroEyebrow && (
-            <div
-              className="
-                mt-6
                 flex
                 items-center
-                gap-3
-                text-sm
-                font-medium
-                uppercase
-                tracking-wide
-                text-[#7257ee]
+                gap-2
+                text-[16px]
               "
             >
 
-              <span className="h-px w-8 bg-[#7257ee]" />
+              <a
+                href="/"
+                className="
+                  codm-hero-breadcrumb-link
+                  transition-colors
+                "
+              >
+                Home
+              </a>
 
-              <span>
-                {heroEyebrow}
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                className="codm-hero-chevron"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m9 18 6-6-6-6" />
+              </svg>
+
+              <span className="text-[var(--foreground)]">
+                Services
               </span>
 
-              <span className="h-px w-8 bg-[#7257ee]" />
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                className="codm-hero-chevron"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m9 18 6-6-6-6" />
+              </svg>
 
-            </div>
-          )}
+              <span
+                aria-current="page"
+                className="text-[#8b6cf6]"
+              >
+                {serviceTitle}
+              </span>
 
+            </nav>
 
-          {/* ================= HEADLINE ================= */}
+            {/* EYEBROW */}
 
-          <h1
-            className={`
-              ${
-                heroEyebrow
-                  ? "mt-5"
-                  : "mt-6"
-              }
-              max-w-[640px]
-              text-[clamp(40px,5.2vw,68px)]
-              font-normal
-              leading-[1.05]
-              tracking-[-0.035em]
-              text-[var(--foreground)]
-              [text-wrap:balance]
-            `}
-          >
-            {heroHeadline}
-          </h1>
+            {heroEyebrow && (
+              <div
+                className="
+                  mt-6
+                  flex
+                  items-center
+                  gap-3
+                  text-sm
+                  font-medium
+                  uppercase
+                  tracking-wide
+                  text-[#7257ee]
+                "
+              >
 
+                <span className="h-px w-8 bg-[#7257ee]" />
 
-          {/* ================= DESCRIPTION ================= */}
+                <span>
+                  {heroEyebrow}
+                </span>
 
-          {heroDescription && (
-            <p
-              className="
-                codm-hero-body
-                mt-6
-                max-w-[560px]
-                text-[clamp(16px,1.4vw,19px)]
-                leading-[1.65]
-              "
+                <span className="h-px w-8 bg-[#7257ee]" />
+
+              </div>
+            )}
+
+            {/* HEADLINE */}
+
+            <h1
+              className={`
+                ${
+                  heroEyebrow
+                    ? "mt-5"
+                    : "mt-6"
+                }
+                max-w-[640px]
+                text-[clamp(40px,5.2vw,68px)]
+                font-normal
+                leading-[1.05]
+                tracking-[-0.035em]
+                text-[var(--foreground)]
+                [text-wrap:balance]
+              `}
             >
-              {heroDescription}
-            </p>
-          )}
+              {heroHeadline}
+            </h1>
 
+            {/* DESCRIPTION */}
 
-          {/* ================= BUTTONS ================= */}
+            {heroDescription && (
+              <p
+                className="
+                  codm-hero-body
+                  mt-6
+                  max-w-[560px]
+                  text-[clamp(16px,1.4vw,19px)]
+                  leading-[1.65]
+                "
+              >
+                {heroDescription}
+              </p>
+            )}
 
-          {(primaryLabel || secondaryLabel) && (
-            <div
-              className="
-                mt-9
-                flex
-                flex-wrap
-                items-center
-                gap-4
-              "
-            >
+            {/* BUTTONS */}
 
-              {/* Primary */}
+            {(primaryLabel || secondaryLabel) && (
+              <div
+                className="
+                  mt-9
+                  flex
+                  flex-wrap
+                  items-center
+                  gap-4
+                "
+              >
 
-              {primaryLabel && (
-                <a
-                  href={primaryUrl || "#"}
-  target={hero?.primaryNewTab ? "_blank" : undefined}
-  rel={hero?.primaryNewTab ? "noopener noreferrer" : undefined}
-                  className="
-                    inline-flex
-                    h-[54px]
-                    items-center
-                    justify-center
-                    rounded-full
-                    bg-[linear-gradient(90deg,#8b5cf6_0%,#6d4ff0_100%)]
-                    px-8
-                    text-[17px]
-                    font-medium
-                    text-white
-                    shadow-[0_10px_30px_-10px_rgba(109,79,240,0.7)]
-                    transition-transform
-                    hover:-translate-y-0.5
-                    focus-visible:outline
-                    focus-visible:outline-2
-                    focus-visible:outline-offset-2
-                    focus-visible:outline-[#6d4ff0]
-                  "
-                >
-                  {primaryLabel}
-                </a>
-              )}
+                {/* PRIMARY */}
 
+                {primaryLabel && (
+                  <a
+                    href={primaryUrl || "#"}
+                    target={
+                      hero?.primaryNewTab
+                        ? "_blank"
+                        : undefined
+                    }
+                    rel={
+                      hero?.primaryNewTab
+                        ? "noopener noreferrer"
+                        : undefined
+                    }
+                    className="
+                      inline-flex
+                      h-[54px]
+                      items-center
+                      justify-center
+                      rounded-full
+                      bg-[linear-gradient(90deg,#8b5cf6_0%,#6d4ff0_100%)]
+                      px-8
+                      text-[17px]
+                      font-medium
+                      text-white
+                      shadow-[0_10px_30px_-10px_rgba(109,79,240,0.7)]
+                      transition-transform
+                      hover:-translate-y-0.5
+                      focus-visible:outline
+                      focus-visible:outline-2
+                      focus-visible:outline-offset-2
+                      focus-visible:outline-[#6d4ff0]
+                    "
+                  >
+                    {primaryLabel}
+                  </a>
+                )}
 
-              {/* Secondary */}
+                {/* SECONDARY */}
 
-              {secondaryLabel && (
-                <a
-                  href={secondaryUrl || "#"}
-  target={hero?.secondaryNewTab ? "_blank" : undefined}
-  rel={hero?.secondaryNewTab ? "noopener noreferrer" : undefined}
-                  className="
-                    codm-hero-secondary-btn
-                    inline-flex
-                    h-[54px]
-                    items-center
-                    justify-center
-                    rounded-full
-                    px-7
-                    text-[17px]
-                    font-medium
-                    backdrop-blur
-                    transition-colors
-                    focus-visible:outline
-                    focus-visible:outline-2
-                    focus-visible:outline-offset-2
-                    focus-visible:outline-[#6d4ff0]
-                  "
-                >
-                  {secondaryLabel}
-                </a>
-              )}
+                {secondaryLabel && (
+                  <a
+                    href={secondaryUrl || "#"}
+                    target={
+                      hero?.secondaryNewTab
+                        ? "_blank"
+                        : undefined
+                    }
+                    rel={
+                      hero?.secondaryNewTab
+                        ? "noopener noreferrer"
+                        : undefined
+                    }
+                    className="
+                      codm-hero-secondary-btn
+                      inline-flex
+                      h-[54px]
+                      items-center
+                      justify-center
+                      rounded-full
+                      px-7
+                      text-[17px]
+                      font-medium
+                      backdrop-blur
+                      transition-colors
+                      focus-visible:outline
+                      focus-visible:outline-2
+                      focus-visible:outline-offset-2
+                      focus-visible:outline-[#6d4ff0]
+                    "
+                  >
+                    {secondaryLabel}
+                  </a>
+                )}
 
-            </div>
-          )}
+              </div>
+            )}
+
+          </div>
+
+          {/* RIGHT COLUMN - FEATURED IMAGE */}
+
+          <div className="flex justify-center lg:justify-end">
+
+            {heroImage ? (
+              <img
+                src={heroImage}
+                alt={heroImageAlt}
+                className="
+                  w-full
+                  max-w-[520px]
+                  select-none
+                "
+                draggable={false}
+              />
+            ) : (
+              <div
+                className="
+                  flex
+                  min-h-[350px]
+                  w-full
+                  max-w-[520px]
+                  items-center
+                  justify-center
+                  rounded-[20px]
+                  border
+                  border-white
+                  bg-white/40
+                  text-sm
+                  text-[#777]
+                "
+              >
+                Set a Featured Image
+                for this Service Page
+              </div>
+            )}
+
+          </div>
 
         </div>
 
+      </section>
 
-        {/* =================================================
-            RIGHT COLUMN
-            Featured Image
-            ================================================= */}
+      {/* =================================================
+          KEY CAPABILITIES
+      ================================================= */}
 
-        <div className="flex justify-center lg:justify-end">
+      {servicePage.capabilitiesEnabled && (
+        <section>
+          <KeyCapabilities
+            serviceSlug={serviceSlug}
+            eyebrow={
+              servicePage.capabilitiesEyebrow ||
+              "KEY CAPABILITIES"
+            }
+            heading={
+              servicePage.capabilitiesHeading ||
+              "Everything your institution needs"
+            }
+            highlight={
+              servicePage.capabilitiesHighlight ||
+              "to move forward."
+            }
+            description={
+              servicePage.capabilitiesDescription || ""
+            }
+          />
+        </section>
+      )}
 
-          {heroImage ? (
-            <img
-              src={heroImage}
-              alt={heroImageAlt}
-              className="
-                w-full
-                max-w-[520px]
-                select-none
-              "
-              draggable={false}
-            />
-          ) : (
-            <div
-              className="
-                flex
-                min-h-[350px]
-                w-full
-                max-w-[520px]
-                items-center
-                justify-center
-                rounded-[20px]
-                border
-                border-white
-                bg-white/40
-                text-sm
-                text-[#777]
-              "
-            >
-              Set a Featured Image
-              for this Service Page
-            </div>
-          )}
+      {/* =================================================
+          USE CASES
+      ================================================= */}
 
-        </div>
+      {servicePage.usecasesEnabled && (
+        <section>
+          <UseCasesSection
+            serviceSlug={serviceSlug}
+            eyebrow={
+              servicePage.usecasesEyebrow || "USE CASES"
+            }
+            heading={
+              servicePage.usecasesHeading ||
+              "Built for every stage of"
+            }
+            highlight={
+              servicePage.usecasesHighlight ||
+              "the learner journey."
+            }
+            description={
+              servicePage.usecasesDescription || ""
+            }
+          />
+        </section>
+      )}
 
-      </div>
+      {/* =================================================
+          CODM DIFFERENCE
+      ================================================= */}
 
-    </section>
+      {servicePage.processEnabled && (
+        <section>
+          <ServiceProcess
+            serviceSlug={serviceSlug}
+            eyebrow={
+              servicePage.processEyebrow ||
+              "THE CODM DIFFERENCE"
+            }
+            heading={
+              servicePage.processHeading ||
+              "From Salesforce platform to"
+            }
+            highlight={
+              servicePage.processHighlight ||
+              "measurable outcomes."
+            }
+            description={
+              servicePage.processDescription || ""
+            }
+          />
+        </section>
+      )}
 
+      {/* =================================================
+          PRODUCT EXPERIENCE
+      ================================================= */}
 
-    {/* =================================================
-        KEY CAPABILITIES
-        ================================================= */}
+      {servicePage.productEnabled && (
+        <section>
+          <ProductExperience
+            serviceSlug={serviceSlug}
+            productName={serviceTitle}
+            eyebrow={
+              servicePage.productEyebrow ||
+              "PRODUCT EXPERIENCE"
+            }
+            heading={
+              servicePage.productHeading || "See"
+            }
+            highlight={
+              servicePage.productHighlight ||
+              "in action"
+            }
+            description={
+              servicePage.productDescription || ""
+            }
+          />
+        </section>
+      )}
 
-    {servicePage.capabilitiesEnabled && (
-  <section>
-    <KeyCapabilities
-      serviceSlug={serviceSlug}
-      eyebrow={servicePage.capabilitiesEyebrow || "KEY CAPABILITIES"}
-      heading={servicePage.capabilitiesHeading || "Everything your institution needs"}
-      highlight={servicePage.capabilitiesHighlight || "to move forward."}
-      description={servicePage.capabilitiesDescription || ""}
-    />
-  </section>
-)}
+      {/* =================================================
+          EXECUTIVE GUIDE - SALES CLOUD
+      ================================================= */}
 
-{servicePage.usecasesEnabled && (
-  <section>
-    <UseCasesSection
-      serviceSlug={serviceSlug}
-      eyebrow={servicePage.usecasesEyebrow || "USE CASES"}
-      heading={servicePage.usecasesHeading || "Built for every stage of"}
-      highlight={servicePage.usecasesHighlight || "the learner journey."}
-      description={servicePage.usecasesDescription || ""}
-    />
-  </section>
-)}
+      <section>
+        <ExecutiveGuideSalesCloud
+          serviceSlug={serviceSlug}
+        />
+      </section>
 
-{servicePage.processEnabled && (
-  <section>
-    <ServiceProcess
-      serviceSlug={serviceSlug}
-      eyebrow={servicePage.processEyebrow || "THE CODM DIFFERENCE"}
-      heading={servicePage.processHeading || "From Salesforce platform to"}
-      highlight={servicePage.processHighlight || "measurable outcomes."}
-      description={servicePage.processDescription || ""}
-    />
-  </section>
-)}
+      {/* =================================================
+          LATEST BLOGS
+      ================================================= */}
 
-{servicePage.productEnabled && (
-  <section>
-    <ProductExperience
-      serviceSlug={serviceSlug}
-      productName={serviceTitle}
-      eyebrow={servicePage.productEyebrow || "PRODUCT EXPERIENCE"}
-      heading={servicePage.productHeading || "See"}
-      highlight={servicePage.productHighlight || "in action"}
-      description={servicePage.productDescription || ""}
-    />
-  </section>
-)}
+      <section>
+        <LatestBlogs />
+      </section>
 
-   {/* =================================================
-    EXECUTIVE GUIDE - SALES CLOUD
-    ================================================= */}
+      {/* =================================================
+          CONTACT CTA
+      ================================================= */}
 
-<section>
-  <ExecutiveGuideSalesCloud serviceSlug={serviceSlug} />
-</section>
-    
-    {/* =================================================
-        LATEST BLOGS
-        ================================================= */}
+      <section>
+        <ContactCTA />
+      </section>
 
-    <section>
-      <LatestBlogs />
-    </section>
-
-
-    {/* =================================================
-        CONTACT CTA
-        ================================================= */}
-
-    <section>
-      <ContactCTA />
-    </section>
-
-  </main>
-);
+    </main>
+  );
 }
