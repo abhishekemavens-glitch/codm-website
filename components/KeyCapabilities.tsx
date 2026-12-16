@@ -562,20 +562,9 @@ export default function KeyCapabilities({
                 <div
                   ref={imageParallaxRef}
                   style={imageWrapperStyle}
-                  className={
-                    "codm-hero-media-scale order-1 p-4 md:p-5 lg:order-2 lg:p-5 " +
-                    (isVisible &&
-                    contentVisible
-                      ? "codm-media-loaded"
-                      : "")
-                  }
+                  className="order-1 p-4 md:p-5 lg:order-2 lg:p-5"
                 >
                   <div className="codm-capability-image-container relative aspect-[1.2/1] overflow-hidden rounded-[18px] bg-[#f5f3ff] dark:bg-[#111326]">
-
-                    <div
-                      aria-hidden="true"
-                      className="codm-capability-image-glow absolute left-1/2 top-1/2 h-[70%] w-[70%] -translate-x-1/2 -translate-y-1/2 rounded-full"
-                    />
 
                     {active.featuredImage?.node
                       ?.sourceUrl && (
@@ -590,7 +579,12 @@ export default function KeyCapabilities({
                             .node.altText ||
                           active.title
                         }
-                        className="codm-capability-image codm-cap-image-swap relative h-full w-full object-contain p-5 md:p-8"
+                        className="codm-capability-image relative z-10 h-full w-full object-contain p-5 opacity-100 md:p-8"
+                        style={{
+                          opacity: 1,
+                          filter: "none",
+                          mixBlendMode: "normal",
+                        }}
                       />
                     )}
                   </div>
@@ -804,11 +798,6 @@ export default function KeyCapabilities({
 
         .codm-capability-image-container:hover .codm-capability-image-glow {
           animation-play-state: paused;
-        }
-
-        .codm-capability-image-container:hover .codm-capability-image {
-          transform: scale(1.06);
-          filter: brightness(1.03) saturate(1.06);
         }
 
         .codm-capability-image-glow {
