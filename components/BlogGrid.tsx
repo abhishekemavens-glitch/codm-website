@@ -1,6 +1,7 @@
+
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 const PER_PAGE = 12;
 
@@ -44,6 +45,9 @@ export default function CaseStudiesGrid() {
   const [items, setItems] = useState<CaseStudy[]>([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
+
+  // Reference for Latest Insights section
+  const paginationTargetRef = useRef<HTMLDivElement | null>(null);
 
   /*
    * -----------------------------------------
@@ -179,16 +183,23 @@ export default function CaseStudiesGrid() {
     );
   }, [items, page]);
 
+  // Scroll to Latest Insights when changing page
   function goToPage(newPage: number) {
     if (newPage < 1 || newPage > totalPages) {
       return;
     }
 
+    if (newPage === page) {
+      return;
+    }
+
     setPage(newPage);
 
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
+    requestAnimationFrame(() => {
+      paginationTargetRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
     });
   }
 
@@ -238,17 +249,17 @@ export default function CaseStudiesGrid() {
    * -----------------------------------------
    */
 
- if (loading) {
-  return (
-    <div style={{ backgroundColor: "#F8FAFC" }}>
-      <section className="case-studies-grid-section">
-        <div className="case-studies-loading">
-          Loading case studies...
-        </div>
-      </section>
-    </div>
-  );
-}
+  if (loading) {
+    return (
+      <div style={{ backgroundColor: "#F8FAFC" }}>
+        <section className="case-studies-grid-section">
+          <div className="case-studies-loading">
+            Loading case studies...
+          </div>
+        </section>
+      </div>
+    );
+  }
 
   /*
    * -----------------------------------------
@@ -263,13 +274,14 @@ export default function CaseStudiesGrid() {
           CASE STUDIES HEADER
       ========================================= */}
 
-      <div className="blog-grid-header">
+      <div
+        className="blog-grid-header"
+        ref={paginationTargetRef}
+      >
 
         <div className="blog-grid-heading">
           <h2>Latest Insights</h2>
         </div>
-
-
 
       </div>
 
@@ -283,6 +295,7 @@ export default function CaseStudiesGrid() {
         </div>
       ) : (
         <>
+
           <div className="case-studies-grid">
 
             {visibleItems.map((item) => (
@@ -340,21 +353,21 @@ export default function CaseStudiesGrid() {
                     Read More
 
                     <span>
-                     <svg
-  width="18"
-  height="18"
-  viewBox="0 0 14 14"
-  fill="none"
-  aria-hidden="true"
->
-  <path
-    d="M3 7H11M7.5 3.5L11 7L7.5 10.5"
-    stroke="currentColor"
-    strokeWidth="1.6"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  />
-</svg>
+                      <svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 14 14"
+                        fill="none"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M3 7H11M7.5 3.5L11 7L7.5 10.5"
+                          stroke="currentColor"
+                          strokeWidth="1.6"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
                     </span>
                   </a>
 
@@ -430,7 +443,7 @@ export default function CaseStudiesGrid() {
                 }
               )}
 
-                          {/* NEXT */}
+              {/* NEXT */}
 
               <button
                 type="button"
