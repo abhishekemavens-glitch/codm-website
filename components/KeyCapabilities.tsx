@@ -796,33 +796,10 @@ export default function KeyCapabilities({
           animation: codmCapIdleFloat 6s ease-in-out infinite;
         }
 
-        .codm-capability-image-container::after {
-          content: "";
-          position: absolute;
-          top: 0;
-          left: -60%;
-          width: 45%;
-          height: 100%;
-          background: linear-gradient(
-            100deg,
-            transparent 0%,
-            rgba(255, 255, 255, 0.35) 50%,
-            transparent 100%
-          );
-          transform: skewX(-20deg);
-          pointer-events: none;
-          z-index: 3;
-          transition: left 700ms cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
         .codm-capability-image-container:hover {
           transform: scale(0.985);
           box-shadow: 0 25px 60px rgba(114, 92, 255, 0.18);
           animation-play-state: paused;
-        }
-
-        .codm-capability-image-container:hover::after {
-          left: 130%;
         }
 
         .codm-capability-image-container:hover .codm-capability-image-glow {
@@ -949,10 +926,6 @@ export default function KeyCapabilities({
             box-shadow: none;
           }
 
-          .codm-capability-image-container:hover::after {
-            left: -60%;
-          }
-
           .codm-capability-image-container:hover .codm-capability-image {
             transform: scale(1);
             filter: none;
@@ -995,10 +968,6 @@ export default function KeyCapabilities({
             animation: none !important;
           }
 
-          .codm-capability-image-container::after {
-            transition: none !important;
-            display: none !important;
-          }
         }
       `}</style>
     </>
