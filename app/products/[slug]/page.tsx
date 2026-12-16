@@ -29,16 +29,13 @@ async function wpFetch<T>(
   try {
     const response = await fetch(WORDPRESS_GRAPHQL_URL, {
       method: "POST",
-
       headers: {
         "Content-Type": "application/json",
       },
-
       body: JSON.stringify({
         query,
         variables,
       }),
-
       next: {
         revalidate: 60,
       },
@@ -49,7 +46,6 @@ async function wpFetch<T>(
         "WordPress HTTP error:",
         response.status
       );
-
       return null;
     }
 
@@ -60,18 +56,13 @@ async function wpFetch<T>(
         "WordPress GraphQL error:",
         result.errors
       );
-
       return null;
     }
 
     return result?.data ?? null;
 
   } catch (error) {
-    console.error(
-      "WordPress request failed:",
-      error
-    );
-
+    console.error("WordPress request failed:", error);
     return null;
   }
 }
@@ -80,18 +71,28 @@ async function wpFetch<T>(
    GET PRODUCT PAGE FROM WORDPRESS
 ========================================================= */
 
-async function getProductPage(
-  slug: string
-): Promise<{
+type ProductPageResponse = {
   title: string;
   data: ProductPageData;
   seo?: YoastSEO | null;
-} | null> {
+  featuredImage?: string;
+};
+
+async function getProductPage(
+  slug: string
+): Promise<ProductPageResponse | null> {
   try {
     const data = await wpFetch<{
       productPage: {
         title: string;
         productPageData: string | null;
+
+        featuredImage?: {
+          node?: {
+            sourceUrl?: string | null;
+          } | null;
+        } | null;
+
         seo?: YoastSEO | null;
       } | null;
     }>(
@@ -101,6 +102,12 @@ async function getProductPage(
             title
 
             productPageData
+
+            featuredImage {
+              node {
+                sourceUrl
+              }
+            }
 
             seo {
               title
@@ -120,14 +127,46 @@ async function getProductPage(
       return null;
     }
 
+    /* Featured image from WordPress */
+    const imageUrl =
+      node.featuredImage?.node?.sourceUrl;
+
+    const featuredImage =
+      typeof imageUrl === "string" &&
+      imageUrl.startsWith("https://")
+        ? imageUrl
+        : undefined;
+
+    console.log("Product SEO image:", {
+      slug,
+      featuredImage,
+    });
+
+    /* Parse product page content */
+    let productData: ProductPageData;
+
+    try {
+      productData = JSON.parse(
+        node.productPageData
+      ) as ProductPageData;
+
+    } catch (error) {
+      console.error(
+        "Product page JSON parsing failed:",
+        error
+      );
+
+      return null;
+    }
+
     return {
       title: node.title.replace(/&amp;/g, "&"),
 
-      data: JSON.parse(
-        node.productPageData
-      ) as ProductPageData,
+      data: productData,
 
       seo: node.seo,
+
+      featuredImage,
     };
 
   } catch (error) {
@@ -137,61 +176,6 @@ async function getProductPage(
     );
 
     return null;
-  }
-}
-
-/* =========================================================
-   GET PRODUCT FEATURED IMAGE
-========================================================= */
-
-async function getProductFeaturedImage(
-  slug: string
-): Promise<string | undefined> {
-  try {
-    const media = await wpFetch<{
-      productPage: {
-        featuredImage?: {
-          node?: {
-            sourceUrl?: string | null;
-          } | null;
-        } | null;
-      } | null;
-    }>(
-      `
-        query GetProductImage($slug: ID!) {
-          productPage(id: $slug, idType: SLUG) {
-            featuredImage {
-              node {
-                sourceUrl
-              }
-            }
-          }
-        }
-      `,
-      {
-        slug,
-      }
-    );
-
-    const imageUrl =
-      media?.productPage?.featuredImage?.node?.sourceUrl;
-
-    if (
-      typeof imageUrl === "string" &&
-      imageUrl.startsWith("https://")
-    ) {
-      return imageUrl;
-    }
-
-    return undefined;
-
-  } catch (error) {
-    console.error(
-      "Failed to load product featured image:",
-      error
-    );
-
-    return undefined;
   }
 }
 
@@ -249,7 +233,6 @@ export async function generateMetadata({
   if (!productPage) {
     return {
       title: "Product not found | CODM",
-
       robots: {
         index: false,
         follow: false,
@@ -257,18 +240,11 @@ export async function generateMetadata({
     };
   }
 
-  /*
-   * Fetch featured image independently.
-   * Image failure will not affect product page content.
-   */
-
-  const featuredImage =
-    await getProductFeaturedImage(slug);
-
-  /*
-   * Generate SEO metadata using WordPress Yoast data.
-   * The featured image is passed to the shared SEO helper.
-   */
+  console.log("Generating product metadata:", {
+    slug,
+    title: productPage.title,
+    featuredImage: productPage.featuredImage,
+  });
 
   return buildWordPressMetadata({
     uri: `/products/${slug}/`,
@@ -278,7 +254,7 @@ export async function generateMetadata({
 
     seo: productPage.seo,
 
-    image: featuredImage,
+    image: productPage.featuredImage,
   });
 }
 
