@@ -1,4 +1,3 @@
- 
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
  
@@ -179,7 +178,28 @@ export async function generateMetadata({
     };
   }
 
+  // Separate query, so an image problem can never break the page itself
+  const media = await wpFetch<{
+    productPage: {
+      featuredImage?: { node?: { sourceUrl?: string | null } | null } | null;
+    } | null;
+  }>(
+    `
+      query GetProductImage($slug: ID!) {
+        productPage(id: $slug, idType: SLUG) {
+          featuredImage {
+            node {
+              sourceUrl
+            }
+          }
+        }
+      }
+    `,
+    { slug }
+  );
+
   return buildWordPressMetadata({
+    image: media?.productPage?.featuredImage?.node?.sourceUrl,
     uri: `/products/${slug}/`,
     fallbackTitle: `${productPage.title} | CODM`,
     seo: productPage.seo,
