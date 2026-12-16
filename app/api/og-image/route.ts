@@ -4,7 +4,7 @@ import sharp from "sharp";
 export const runtime = "nodejs";
 
 const ALLOWED_HOST = "lightyellow-echidna-411021.hostingersite.com";
-const MAX_INPUT_SIZE = 12 * 1024 * 1024;
+const MAX_INPUT_SIZE = 40 * 1024 * 1024;
 const MAX_OUTPUT_SIZE = 580 * 1024;
 
 export async function GET(request: Request) {
@@ -73,46 +73,46 @@ if (!isWebP && !isGIF) {
       });
     }
 
-    // Resize and convert WebP to JPG.
-    // Transparent backgrounds become white.
-    const processor = sharp(input, {
-      limitInputPixels: 40000000,
-      failOn: "error",
+    // Convert WebP or GIF into a social-sharing JPEG.
+// For animated GIFs, use only the first frame.
+const processor = sharp(input, {
+  limitInputPixels: 40000000,
+  failOn: "error",
+  animated: false,
+})
+  .rotate()
+  .resize({
+    width: 1200,
+    height: 630,
+    fit: "contain",
+    background: "#ffffff",
+  })
+  .flatten({
+    background: "#ffffff",
+  });
+
+let output: Buffer | null = null;
+
+for (const quality of [82, 75, 68, 60, 50, 40]) {
+  output = await processor
+    .clone()
+    .jpeg({
+      quality,
+      mozjpeg: true,
+      progressive: true,
     })
-      .rotate()
-      .resize({
-        width: 1200,
-        height: 630,
-        fit: "contain",
-        background: "#ffffff",
-      })
-      .flatten({
-        background: "#ffffff",
-      });
+    .toBuffer();
 
-    let output: Buffer | null = null;
+  if (output.length <= MAX_OUTPUT_SIZE) {
+    break;
+  }
+}
 
-    // Reduce quality if necessary to stay under 580 KB.
-    for (const quality of [82, 75, 68, 60]) {
-      output = await processor
-        .clone()
-        .jpeg({
-          quality,
-          mozjpeg: true,
-          progressive: true,
-        })
-        .toBuffer();
-
-      if (output.length <= MAX_OUTPUT_SIZE) {
-        break;
-      }
-    }
-
-    if (!output || output.length > MAX_OUTPUT_SIZE) {
-      return new Response("Unable to optimize image", {
-        status: 413,
-      });
-    }
+if (!output || output.length > MAX_OUTPUT_SIZE) {
+  return new Response("Unable to optimize image", {
+    status: 413,
+  });
+}
 
     return new Response(new Uint8Array(output), {
       status: 200,
