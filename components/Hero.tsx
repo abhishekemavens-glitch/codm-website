@@ -43,6 +43,11 @@ type HeroData = {
 const WORDPRESS_GRAPHQL_URL =
   "https://lightyellow-echidna-411021.hostingersite.com/graphql/";
 
+/* Space taken by the fixed announcement bar + header (px). The hero video
+   is sized so that, scrolled into view, it fits completely in the part of
+   the screen below them: nothing is cropped or hidden behind the header. */
+const HEADER_OFFSET_PX = 120;
+
 /* Detects the site's current theme (follows the theme toggle).
    Checks the usual signals (a "dark" class, data-theme, color-scheme),
    and falls back to how dark the page background actually is. */
@@ -116,6 +121,10 @@ export default function Hero() {
 
   const [hero, setHero] = useState<HeroData | null>(null);
   const [loading, setLoading] = useState(true);
+
+  /* Width / height of the video file (read once it has loaded).
+     16:9 is used until then. */
+  const [videoRatio, setVideoRatio] = useState(16 / 9);
   const [error, setError] = useState<string | null>(null);
 
   const primaryButtonRef = useMagneticButton(24);
@@ -283,6 +292,18 @@ export default function Hero() {
       dark: logo?.dark || "",
     }))
     .filter((logo) => Boolean(logo.light || logo.dark));
+
+  /* The frame is exactly as wide as the video can be while still fitting the
+     visible screen height, and has the video's own shape, so the whole
+     video is visible in one screen with no cropping. */
+  const videoFrameStyle = hero.videoUrl
+    ? {
+        aspectRatio: `${videoRatio}`,
+        width: `min(100%, calc((100svh - ${HEADER_OFFSET_PX}px) * ${videoRatio}))`,
+        marginLeft: "auto",
+        marginRight: "auto",
+      }
+    : undefined;
 
   /* =========================================
      HERO
@@ -588,6 +609,7 @@ export default function Hero() {
                 bg-[var(--surface)]
                 shadow-[0_30px_100px_rgba(0,0,0,0.20)]
               "
+              style={videoFrameStyle}
             >
               <div
                 className="
@@ -595,18 +617,27 @@ export default function Hero() {
                   relative
                   overflow-hidden
                 "
+                style={hero.videoUrl ? { height: "100%" } : undefined}
               >
                 {hero.videoUrl ? (
                   <video
                     className="
                       codm-hero-dashboard-image
                       block
-                      h-[100svh]
-                      min-h-[100svh]
-                      max-h-none
                       w-full
-                      object-cover
                     "
+                    style={{
+                      height: "100%",
+                      minHeight: 0,
+                      maxHeight: "none",
+                      objectFit: "cover",
+                    }}
+                    onLoadedMetadata={(event) => {
+                      const { videoWidth, videoHeight } = event.currentTarget;
+                      if (videoWidth > 0 && videoHeight > 0) {
+                        setVideoRatio(videoWidth / videoHeight);
+                      }
+                    }}
                     src={hero.videoUrl}
                     autoPlay
                     muted
