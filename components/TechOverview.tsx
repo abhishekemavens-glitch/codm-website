@@ -4,8 +4,9 @@ import SectionHeading from "@/components/SectionHeading";
 /*
  * Save as: components/TechOverview.tsx
  *
- * "Custom Technology" overview: eyebrow + full-gradient heading (via
- * the shared SectionHeading component), then a grid of cards using a
+ * "Custom Technology" overview: eyebrow + two-tone heading (plain text
+ * + gradient highlight, same style as "What We Build", via the shared
+ * SectionHeading component), then a grid of cards using a
  * horizontal layout (icon circle on the left, text stacked to the
  * right). Fetches its own content from the "Custom Technology
  * Overview" custom post type.
@@ -21,8 +22,8 @@ const WORDPRESS_GRAPHQL_URL =
 /* Built-in heading, used for any field left empty in WordPress */
 const DEFAULT_HEADING = {
   eyebrow: "Custom Technology",
-  title: "",
-  highlight: "Technology Built Around Your Business",
+  title: "Technology built around",
+  highlight: "your business.",
   description:
     "Build custom applications and integrations using modern technologies.",
 };
