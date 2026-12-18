@@ -271,6 +271,28 @@ export default async function TechOverview() {
   return (
     <section className="bg-[var(--background)] px-6 py-24 custom-technology">
       <div className="mx-auto max-w-[1200px]">
+        {/* Make sure the plain (first) part of the heading is always visible
+            in this section, like in "What We Build". */}
+        <style>{`
+          .custom-technology .heading-codm-title .codm-word-stagger {
+            display: inline !important;
+            opacity: 1 !important;
+            visibility: visible !important;
+          }
+
+          .custom-technology .heading-codm-title .codm-word-stagger,
+          .custom-technology .heading-codm-title .codm-word-stagger * {
+            opacity: 1 !important;
+            visibility: visible !important;
+            transform: none !important;
+            color: var(--foreground) !important;
+            -webkit-text-fill-color: var(--foreground) !important;
+            background: none !important;
+            -webkit-background-clip: border-box !important;
+            background-clip: border-box !important;
+          }
+        `}</style>
+
         <SectionHeading
           eyebrow={eyebrow}
           title={title}
