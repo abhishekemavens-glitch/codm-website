@@ -9,10 +9,23 @@ import SectionHeading from "@/components/SectionHeading";
  * horizontal layout (icon circle on the left, text stacked to the
  * right). Fetches its own content from the "Custom Technology
  * Overview" custom post type.
+ *
+ * The heading comes from WordPress:
+ *   Custom Technology Overview > Section Heading
+ * Empty fields keep the built-in text below.
  */
 
 const WORDPRESS_GRAPHQL_URL =
   "https://lightyellow-echidna-411021.hostingersite.com/graphql/";
+
+/* Built-in heading, used for any field left empty in WordPress */
+const DEFAULT_HEADING = {
+  eyebrow: "Custom Technology",
+  title: "",
+  highlight: "Technology Built Around Your Business",
+  description:
+    "Build custom applications and integrations using modern technologies.",
+};
 
 type TechCard = {
   id: string;
@@ -23,6 +36,13 @@ type TechCard = {
     linkText: string | null;
     linkUrl: string | null;
   } | null;
+};
+
+type TechHeading = {
+  eyebrow: string | null;
+  title: string | null;
+  highlight: string | null;
+  description: string | null;
 };
 
 async function getTechCards(): Promise<TechCard[]> {
@@ -64,6 +84,41 @@ async function getTechCards(): Promise<TechCard[]> {
     return result?.data?.techOverviews?.nodes ?? [];
   } catch {
     return [];
+  }
+}
+
+/* Heading is fetched separately, so the cards still show (with the
+   built-in heading) if the heading field is not in WordPress yet. */
+async function getTechHeading(): Promise<TechHeading | null> {
+  try {
+    const response = await fetch(WORDPRESS_GRAPHQL_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        query: `
+          query GetTechOverviewHeading {
+            codmTechOverviewHeading {
+              eyebrow
+              title
+              highlight
+              description
+            }
+          }
+        `,
+      }),
+      next: { revalidate: 60 },
+    });
+
+    if (!response.ok) return null;
+
+    const result = await response.json();
+    if (result.errors) {
+      console.error("GraphQL Error (TechOverview heading):", result.errors);
+      return null;
+    }
+    return result?.data?.codmTechOverviewHeading ?? null;
+  } catch {
+    return null;
   }
 }
 
@@ -193,18 +248,33 @@ function TechCardIcon({ type }: { type: string | null | undefined }) {
 ========================================================= */
 
 export default async function TechOverview() {
-  const cards = await getTechCards();
+  const [cards, wpHeading] = await Promise.all([
+    getTechCards(),
+    getTechHeading(),
+  ]);
 
   if (cards.length === 0) return null;
+
+  /* If WordPress has a heading (plain and/or gradient), use exactly
+     that; otherwise use the built-in heading. */
+  const wpTitle = wpHeading?.title?.trim() ?? "";
+  const wpHighlight = wpHeading?.highlight?.trim() ?? "";
+  const hasWpHeading = Boolean(wpTitle || wpHighlight);
+
+  const eyebrow = wpHeading?.eyebrow?.trim() || DEFAULT_HEADING.eyebrow;
+  const title = hasWpHeading ? wpTitle : DEFAULT_HEADING.title;
+  const gradientText = hasWpHeading ? wpHighlight : DEFAULT_HEADING.highlight;
+  const description =
+    wpHeading?.description?.trim() || DEFAULT_HEADING.description;
 
   return (
     <section className="bg-[var(--background)] px-6 py-24 custom-technology">
       <div className="mx-auto max-w-[1200px]">
         <SectionHeading
-          eyebrow="Custom Technology"
-          title=""
-          gradientText="Technology Built Around Your Business"
-          description="Build custom applications and integrations using modern technologies."
+          eyebrow={eyebrow}
+          title={title}
+          gradientText={gradientText}
+          description={description}
         />
 
         <div className="mt-14 grid gap-6 md:grid-cols-3">
