@@ -1257,6 +1257,10 @@ const showCTA =
       <HowWeWork />
     </div>
 
+     <div className="relative z-10">
+      <PartnersInSuccess />
+    </div>
+    
    
   </>
 )}
